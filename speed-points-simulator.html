@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAP speed points simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a federation scoring desk, exact and calm
+   IDEA: the results board pinned up at goal after the task: validity, points split, then every pilot's line
+   PICTURE: the score-by-landing-distance chart, old (dashed) vs new (solid), the cliff at ESS made visible
+   COLOUR and TYPE: sky field #4fb3e8, white, ink #10223a, orange #ff7a1a for what changed; Outfit + Inter
+   LAYOUT: sky band with findings, parameters column beside chart, intermediate results, full pilot table */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mute:light-dark(#566579,#9fb0c4);--line:light-dark(#dbe3ec,#22344d);--sky:light-dark(#4fb3e8,#16466b);--skyink:light-dark(#0b2340,#eaf5ff);--card:light-dark(#f4f8fb,#102038);--acc:#ff7a1a;--blue:light-dark(#1f6fb2,#6fc0ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:24px;margin-bottom:14px}h3{font-size:17px;margin:0 0 8px}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}.wrap{max-width:1320px;margin:0 auto}
+.fig{position:relative;min-height:460px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--sky);color:var(--skyink)}
+.top h1{font-size:clamp(28px,4vw,44px);text-wrap:balance;max-width:30ch}
+.top p{max-width:70ch;margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
+.kpi{background:light-dark(#ffffffd9,#0b1726b3);border-radius:10px;padding:12px 14px;color:var(--ink)}
+.kpi b{display:block;font:600 clamp(22px,3vw,30px)/1.1 Outfit,sans-serif}.kpi span{font-size:13px;color:var(--mute)}
+.kpi.hot b{color:var(--acc)}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:8px}
+.split i{display:block;height:100%}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>Time points today vs. speed points (AUT-1 proposal)</h1>
+  <p>A field of virtual pilots, each flying at a constant speed from one start gate. The page scores them with today's GAP and again with time points replaced by speed points. Change any parameter and everything recalculates.</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}}
+.params{background:var(--card);border-radius:12px;padding:16px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 4px}
+fieldset:first-of-type{border-top:0;padding-top:0}
+legend{font:600 14px Outfit,sans-serif;padding:0;margin-bottom:6px}
+.row{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.row label{line-height:1.25}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+input,select{padding:7px 8px;min-height:40px;width:100%}input[type=number]{text-align:right}
+input[type=checkbox]{width:22px;min-height:22px;justify-self:end;accent-color:var(--blue)}
+
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.marks span{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap}.marks b{font-weight:600}
+textarea{width:100%;min-height:96px;padding:8px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+button{min-height:40px;padding:6px 14px;cursor:pointer;background:var(--card)}
+button:hover{border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.disc{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:14px}
+.disc select{font:600 17px Outfit,sans-serif;min-height:46px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+<main class="band"><div class="wrap main">
+<form class="params" id="form" autocomplete="off">
+  <div class="disc"><label for="discipline"><b>Discipline</b></label>
+    <select id="discipline"><option value="HG">Hang gliding</option><option value="PG">Paragliding</option></select></div>
+  <fieldset><legend>Task</legend>
+    <p class="hint">Optimised distances from launch.</p>
+    <div class="row"><label for="sssKm">SSS at (km)</label><input type="number" id="sssKm" step="0.1" min="0"></div>
+    <div class="row"><label for="essKm">ESS at (km)</label><input type="number" id="essKm" step="0.1" min="0"></div>
+    <div class="row"><label for="goalKm">Goal cylinder at (km)</label><input type="number" id="goalKm" step="0.1" min="0"></div>
+    <p class="hint" id="taskHint"></p>
+  </fieldset>
+  <fieldset><legend>GAP parameters</legend>
+    <div class="row"><label for="nomDist">Nominal distance (km)</label><input type="number" id="nomDist" step="1" min="1"></div>
+    <div class="row"><label for="minDist">Minimum distance (km)</label><input type="number" id="minDist" step="0.5" min="0"></div>
+    <div class="row"><label for="nomGoalPct">Nominal goal (%)</label><input type="number" id="nomGoalPct" step="1" min="0" max="100"></div>
+    <div class="row"><label for="nomTime">Nominal time (h)</label><input type="number" id="nomTime" step="0.05" min="0.1"></div>
+    <div class="row"><label for="nomLaunchPct">Nominal launch (%)</label><input type="number" id="nomLaunchPct" step="1" min="1" max="100"></div>
+    <p class="hint">Since 2025, nominal launch is fixed at 96% and nominal goal at 30%. They are editable here only to experiment.</p>
+    <div class="row"><label for="absent">Pilots present but not launched</label><input type="number" id="absent" step="1" min="0"></div>
+    <div class="row" data-only="HG"><label for="arrival">Arrival points (off for HG Class 2)</label><input type="checkbox" id="arrival"></div>
+    <div class="row" data-only="PG"><label for="ltrPct">Leading time ratio (%, 0–26)</label><input type="number" id="ltrPct" step="0.5" min="0" max="26"></div>
+    <p class="hint" id="essNote"></p>
+  </fieldset>
+  <fieldset><legend>Proposal</legend>
+    <div class="row"><label for="fESSPct">f<sub>ESS</sub>: share of speed points kept without goal (%)</label><input type="number" id="fESSPct" step="5" min="0" max="100"></div>
+    <div class="row"><label for="cap">Cap speed at reference speed</label><input type="checkbox" id="cap"></div>
+    <div class="row" data-only="HG"><label for="noEssSpeed">If nobody reaches ESS, still award the time weight as speed points (open question in the proposal)</label><input type="checkbox" id="noEssSpeed"></div>
+  </fieldset>
+  <fieldset><legend>Field of pilots</legend>
+    <p class="hint">One group per line: <code>distances @ speeds</code>. Distances are km from launch, where the pilot lands. Anything at or beyond goal counts as goal. Speeds are km/h, flown constantly through the speed section. Each line makes every distance × every speed.</p>
+    <div class="marks" id="marks"></div>
+    <textarea id="groups" spellcheck="false" aria-label="Pilot groups"></textarea>
+  </fieldset>
+  <div class="btns"><button type="button" id="reset">Reset defaults</button><button type="button" id="copyCsv">Copy table as CSV</button></div>
+  <p class="hint" id="copyMsg" aria-live="polite"></p>
+</form>
+
+<section>
+<style>
+.chartHead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between;margin-bottom:8px}
+.chartHead select{width:auto;min-width:230px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.legend button{min-height:34px;padding:3px 10px;font-size:13px;display:flex;align-items:center;gap:6px;border-radius:17px}
+.legend button[aria-pressed=false]{opacity:.4}
+.legend .kind{font-weight:600}.legend .brk{flex-basis:100%;height:0}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.axis text{fill:var(--mute);font-size:12px}.grid line{stroke:var(--line)}
+.guide{stroke:var(--mute);stroke-dasharray:3 4}.guideT{fill:var(--mute);font-size:12px}
+</style>
+  <div class="chartHead"><div><h2 id="chartTitle">Score by landing distance</h2>
+    <div class="small muted">Solid: proposal. Dashed: today. Each line is one speed. Click the chips below to show or hide either system or any speed; hover a point for its values.</div></div>
+    <select id="metric" aria-label="Chart metric">
+      <option value="total">Total score</option>
+      <option value="speed">Time points today vs. speed points</option>
+      <option value="delta">Change in total (proposal − today)</option>
+    </select></div>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Score by landing distance"></svg></div>
+  <div class="legend" id="legend"></div>
+</section>
+</div></main>
+
+<style>
+.inter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
+.box{background:var(--card);border-radius:12px;padding:16px}
+.kv{width:100%;border-collapse:collapse;font-size:14px}
+.kv td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.kv tr:last-child td{border-bottom:0}.kv td:first-child{padding-right:10px}
+.kv tr.tot td{font-weight:600}
+.wrow{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.wbar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.wbar i{display:block;height:100%}
+.fig.sm{min-height:200px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Intermediate results</h2>
+  <div class="inter">
+    <div class="box"><h3>Validity</h3><table class="kv" id="validity"></table></div>
+    <div class="box"><h3>Weights and available points</h3><div id="weights"></div><table class="kv" id="weightTbl" style="margin-top:10px"></table></div>
+    <div class="box"><h3>References for time, speed and leading</h3><table class="kv" id="refs"></table></div>
+    <div class="box" id="diffBox"><h3>Distance difficulty (HG)</h3><div class="small muted" id="diffInfo"></div>
+      <div class="fig sm"><svg id="diffChart" role="img" aria-label="Cumulative difficulty score by distance"></svg></div></div>
+  </div>
+</div></section>
+
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{position:sticky;top:0;background:var(--bg);text-align:right;font-weight:600;padding:8px 8px;border-bottom:2px solid var(--ink);cursor:pointer;white-space:nowrap;user-select:none}
+.tbl th:first-child,.tbl td:first-child,.tbl th:nth-child(2),.tbl td:nth-child(2){text-align:left}
+.tbl td{padding:6px 8px;border-bottom:1px solid var(--line)}.tbl td:first-child{white-space:nowrap}
+.tbl th.grpNew{color:var(--blue);background:var(--nbg)}.tbl td.nc{background:var(--nbg)}.tbl tr:hover td{background:var(--card)}.tbl tr:hover td.nc{background:var(--nbgh)}
+.tbl{--nbg:light-dark(#eaf5fc,#11304c);--nbgh:light-dark(#d9edf9,#173d5e)}
+.tbl th[aria-sort]::after{content:" ↓";color:var(--acc)}.tbl th[aria-sort=ascending]::after{content:" ↑"}
+.pos{color:var(--acc);font-weight:600}.capped{color:var(--acc);font-weight:600;cursor:help}.newv{color:var(--blue);font-weight:600}.st{font-size:12px;padding:1px 7px;border-radius:9px;background:var(--line)}
+.st.goal{background:#2f9e5c;color:#fff}.st.ess{background:var(--sky);color:var(--skyink)}
+.tblWrap{max-height:80vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Every pilot</h2>
+  <p class="small muted">Click a column to sort. Time is the time to ESS, or to landing for pilots who land out. The blue columns belong to the proposal; distance, leading and arrival points are the same in both systems. Speed is the speed-section distance divided by the time. It is blue for pilots who land before ESS, since only the proposal uses it for them, and orange where the proposal caps it at the reference speed.</p>
+  <div class="tblWrap"><table class="tbl" id="tbl"></table></div>
+</div></section>
+
+<style>
+details{background:var(--card);border-radius:12px;padding:14px 16px}
+summary{cursor:pointer;font:600 17px Outfit,sans-serif;min-height:30px}
+.formulas li{margin:6px 0}.warn{color:var(--acc);font-weight:600}
+code{overflow-wrap:anywhere;font-size:13.5px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<details><summary>Formulas used (Section 7F 2026 V1.0)</summary>
+<ul class="formulas">
+  <li>Launch validity (10.1): LVR = min(1, flying / (present × 96%)); LV = 0.028·LVR + 2.917·LVR² − 1.944·LVR³.</li>
+  <li>Distance validity (10.2): NomDistArea = [(0.3+1)(NomDist−MinDist) + max(0, 0.3(BestDist−NomDist))]/2; DVR = Σ max(0, d−MinDist) / (flying × NomDistArea); DV = min(1, DVR).</li>
+  <li>Time validity (10.3): TVR = min(1, BestTime/NomTime), or min(1, BestDist/NomDist) without a best time; TV = max(0, min(1, −0.271 + 2.912·TVR − 2.098·TVR² + 0.457·TVR³)). Task validity = LV·DV·TV.</li>
+  <li>Best time (9.4.1): HG uses the fastest pilot at ESS; PG uses only pilots in goal.</li>
+  <li>Weights (11): GR = goal / flying; DW = 0.9 − 1.665·GR + 1.713·GR² − 0.587·GR³. HG: LW = (1−DW)·LTR (default 17.5%), AW = (1−DW)·12.5% (0 for Class 2). PG: LW = (1−DW)·LTR (default 26%), or 1−DW if nobody is in goal; AW = 0. TW = 1 − DW − LW − AW. Available points = round(1000·TaskValidity·weight). HG with nobody at ESS: no time or arrival points.</li>
+  <li>Distance points (12.1): distance = max(MinDist, flown). PG: d/BestDist. HG: d/(2·BestDist) + difficulty fraction (100 m slots, look-ahead = max(30, round(30·BestDist/landed out)), RelDiff = Diff/(2·ΣDiff), cumulative from slot 0, interpolated, 0.5 at best distance).</li>
+  <li>Time points (12.2, 13.2): SF = max(0, 1 − ((t − t<sub>best</sub>)/√t<sub>best</sub>)<sup>5/6</sup>), t in hours. At ESS but not in goal: HG 80% of time and arrival points, PG 0%.</li>
+  <li>Leading (12.3.1), all times in s from the start gate, maxTime = max(last landing, last ESS arrival). HG: LC = [Σ (r²<sub>i−1</sub> − r²<sub>i</sub>)·t<sub>i</sub> + maxTime·r²<sub>best</sub>] / (1800·D<sub>SS</sub>²). PG: LC = [Σ r<sub>i</sub>·t<sub>i</sub>·∫weight + r<sub>best</sub>·maxTime·∫<sub>done</sub><sup>1</sup>weight] / (1800·D<sub>SS</sub>), weight(x) = (1−10<sup>−9x</sup>)<sup>5</sup>·(1−10<sup>−3(1−x)</sup>)². With constant speed these are solved analytically (HG) or numerically (PG). LF = max(0, 1 − ((LC − LC<sub>min</sub>)/√LC<sub>min</sub>)<sup>2/3</sup>).</li>
+  <li>Arrival (12.4, HG): AC = 1 − (rank−1)/n<sub>ESS</sub>; AF = 0.2 + 0.037·AC + 0.13·AC² + 0.633·AC³.</li>
+  <li>Rounding (12): each point component to one decimal, total to one decimal.</li>
+  <li>Proposal (AUT-1): v = min(d/t, v<sub>ref</sub>); t* = D<sub>SS</sub>/v; same SF with t<sub>best</sub> = D<sub>SS</sub>/v<sub>ref</sub>; PF = 1 in goal, f<sub>ESS</sub> at ESS, f<sub>ESS</sub>·d/D<sub>SS</sub> before ESS; SP = P<sub>time</sub>·SF·PF. v<sub>ref</sub> is the speed behind the discipline's best time, or the speed of the furthest pilot if there is no best time.</li>
+</ul>
+<p class="small muted">Checked against FAI Sporting Code Section 7F, 2026 V1.0.</p>
+</details>
+</div></section>
+
+<script>
+// GAP scoring model: today's time points vs. proposed speed points (AUT-1)
+function parseGroups(text){
+  // one group per line: "distances (km from launch) @ speeds (km/h)"
+  const groups=[], nums=s=>s.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean).map(Number).filter(x=>isFinite(x)&&x>=0);
+  for(const raw of String(text).split('\n')){
+    const line=raw.replace(/#.*/,'').trim(); if(!line||!line.includes('@')) continue;
+    const [d,v]=line.split('@');
+    const dists=nums(d), speeds=nums(v).filter(x=>x>0);
+    if(speeds.length&&dists.length) groups.push({speeds,dists});
+  }
+  return groups;
+}
+
+function compute(P){
+  const D0=P.sssKm, DSS=P.essKm-P.sssKm, DG=P.goalKm-P.essKm, TD=P.goalKm;
+  if(!(DSS>0)||DG<0) return {pilots:[],err:'Need SSS < ESS ≤ goal.'};
+  const HG=P.discipline==='HG';
+  const eps=1e-9;
+  // ---- field
+  const pilots=[];
+  for(const g of parseGroups(P.groups)) for(const v of g.speeds) for(const tok of g.dists){
+    let dist=Math.min(tok,TD);
+    const status= dist>=TD-eps ? 'goal' : (dist>=D0+DSS-eps ? 'ess' : 'out');
+    const label= status==='goal' ? 'goal' : `${+dist.toFixed(2)} km`;
+    dist=Math.max(dist,P.minDist);
+    const dss=Math.max(0,Math.min(dist-D0,DSS));
+    const tSS = dss>0 ? dss/v : 0;              // hours spent in speed section (to ESS or landing)
+    pilots.push({v,label,tok,dist,status,dss,tSS,id:`${v} km/h · ${label}`});
+  }
+  const n=pilots.length;
+  if(!n) return {pilots,err:'No pilots in the field.'};
+  // ---- validities
+  const nPresent=n+Math.max(0,P.absent||0);
+  const LVR=Math.min(1,n/(nPresent*P.nomLaunch));
+  const LV=Math.max(0,Math.min(1,0.028*LVR+2.917*LVR**2-1.944*LVR**3));
+  const BD=Math.max(...pilots.map(p=>p.dist));
+  const MD=P.minDist, ND=P.nomDist, NG=P.nomGoal;
+  const sumOver=pilots.reduce((s,p)=>s+Math.max(0,p.dist-MD),0);
+  const NDA=((NG+1)*(ND-MD)+Math.max(0,NG*(BD-ND)))/2;
+  const DVR=sumOver/(n*NDA);
+  const DV=Math.max(0,Math.min(1,DVR));
+  const ess=pilots.filter(p=>p.status!=='out');
+  const goal=pilots.filter(p=>p.status==='goal');
+  const timed= HG ? ess : goal;  // 9.4.1: HG all ESS pilots, PG goal pilots only
+  const bestTime= timed.length ? Math.min(...timed.map(p=>p.tSS)) : null;
+  const TVR= bestTime!=null ? Math.min(1,bestTime/P.nomTime) : Math.min(1,BD/ND);
+  const TV=Math.max(0,Math.min(1,-0.271+2.912*TVR-2.098*TVR**2+0.457*TVR**3));
+  const taskV=LV*DV*TV;
+  // ---- weights
+  const GR=goal.length/n;
+  const DW=0.9-1.665*GR+1.713*GR**2-0.587*GR**3;
+  let LW,AW;
+  if(HG){ LW=(1-DW)*P.ltr; AW=P.arrival?(1-DW)*0.125:0; }
+  else { LW= goal.length===0 ? (1-DW) : (1-DW)*P.ltr; AW=0; }
+  const TW=1-DW-LW-AW;
+  const R=x=>Math.round(x+1e-9);
+  const av={dist:R(1000*taskV*DW), time:R(1000*taskV*TW), lead:R(1000*taskV*LW), arr:R(1000*taskV*AW)};
+  const noESS= HG && ess.length===0;          // HG: nobody at ESS -> no time and no arrival points
+  if(noESS){ av.time=0; av.arr=0; }
+  const avSpeed= noESS && P.noEssSpeed ? R(1000*taskV*TW) : av.time;
+  // ---- distance points (HG difficulty)
+  let diff=null;
+  if(HG){
+    const bdSlot=Math.floor(BD*10+eps), minSlot=Math.floor(MD*10+eps);
+    const landed=pilots.filter(p=>p.status!=='goal');
+    const pl=new Array(bdSlot+2).fill(0);
+    for(const p of landed) pl[Math.min(bdSlot,Math.max(minSlot,Math.floor(p.dist*10+eps)))]++;
+    const LA= landed.length ? Math.max(30,Math.round(30*BD/landed.length)) : 30;
+    const D=new Array(bdSlot+1).fill(0);
+    for(let i=0;i<=bdSlot;i++){ let s=0; for(let j=i;j<=Math.min(i+LA,bdSlot);j++) s+=pl[j]; D[i]=s; }
+    const sumD=D.reduce((a,b)=>a+b,0);
+    const rel=D.map(d=>sumD>0?d/(2*sumD):0);
+    const cum=[]; let c=0; for(let i=0;i<=bdSlot;i++){ c+=rel[i]; cum[i]=c; }
+    const DS=new Array(bdSlot+2);
+    for(let i=0;i<=bdSlot+1;i++){
+      if(i>=bdSlot) DS[i]=0.5;
+      else if(i<=minSlot) DS[i]=cum[minSlot];
+      else DS[i]=cum[i];
+    }
+    diff={LA,bdSlot,minSlot,landed:landed.length,DS};
+  }
+  for(const p of pilots){
+    if(HG){
+      const lin=p.dist/(2*BD);
+      const x=p.dist*10, i=Math.min(Math.floor(x+eps),diff.bdSlot), DS=diff.DS;
+      const df= p.dist>=BD-eps ? 0.5 : DS[i]+(DS[i+1]-DS[i])*(x-i);
+      p.distLin=lin*av.dist; p.distDiff=df*av.dist; p.distPts=(lin+df)*av.dist;
+    } else { p.distLin=av.dist*p.dist/BD; p.distDiff=0; p.distPts=p.distLin; }
+  }
+  // ---- today: time points
+  const SFof=(t,tb)=>t<=tb?1:Math.max(0,1-Math.pow((t-tb)/Math.sqrt(tb),5/6));
+  for(const p of pilots){
+    p.sfToday= p.status!=='out'&&bestTime!=null ? SFof(p.tSS,bestTime) : 0;
+    const f= p.status==='goal'?1:(p.status==='ess'?P.essToday:0);
+    p.timePts=av.time*p.sfToday*f;
+  }
+  // ---- arrival (HG)
+  for(const p of pilots){
+    p.arrRank=null; p.arrPts=0;
+    if(p.status==='out'||av.arr<=0) continue;
+    const rank=1+ess.filter(q=>q.tSS<p.tSS-1e-12).length;
+    const AC=1-(rank-1)/ess.length;
+    const AF=0.2+0.037*AC+0.13*AC**2+0.633*AC**3;
+    p.arrRank=rank; p.arrPts=av.arr*AF*(p.status==='goal'?1:P.essToday);
+  }
+  // ---- leading: LC = Σ t·(r_{i-1}² − r_i²) / (1800·D_SS²), t in s, r in km
+  // 12.3.1: maxTime = max(last outlanding time, last ESS time), same for every pilot (no deadline here)
+  const lastESS= ess.length ? Math.max(...ess.map(p=>p.tSS))*3600 : 0;
+  const outs=pilots.filter(p=>p.status==='out');
+  const lastOut= outs.length ? Math.max(...outs.map(p=>p.tSS))*3600 : 0;
+  const tEnd=Math.max(lastESS,lastOut);
+  const wPG=x=>{const v=1-x;return Math.pow(1-Math.pow(10,9*(1-v)-9),5)*Math.pow(1-Math.pow(10,-3*(1-v)),2);};
+  const simpson=(fn,a,b,n=400)=>{if(b<=a)return 0;const h=(b-a)/n;let s=fn(a)+fn(b);for(let i=1;i<n;i++)s+=fn(a+i*h)*(i%2?4:2);return s*h/3;};
+  for(const p of pilots){
+    const vs=p.v/3600, d=p.dss, xL=d/DSS;
+    if(HG){
+      const t=p.tSS*3600;
+      let lead= d>0 ? vs*DSS*t*t-(2/3)*vs*vs*t*t*t : 0;   // Σ (r²_{i-1} − r²_i)·t_i for constant speed
+      const miss= tEnd*(DSS-d)**2;                        // maxTime · minToESS(best)²
+      p.leadArea=lead; p.missArea=miss; p.LC=(lead+miss)/(1800*DSS*DSS);
+    } else {
+      // PG: Σ minToESS·taskTime·∫weight, with done(x)=x, minToESS=D(1−x), taskTime=x·D/v
+      const lead= d>0 ? simpson(x=>DSS*(1-x)*(x*DSS/vs)*wPG(x),0,xL) : 0;
+      const miss= (DSS-d)*tEnd*simpson(wPG,xL,1);
+      p.leadArea=lead; p.missArea=miss; p.LC=(lead+miss)/(1800*DSS);
+    }
+  }
+  const LCmin=Math.min(...pilots.map(p=>p.LC));
+  for(const p of pilots){
+    p.LF=Math.max(0,1-Math.pow(Math.max(0,p.LC-LCmin)/Math.sqrt(LCmin),2/3));
+    p.leadPts=av.lead*p.LF;
+  }
+  // ---- proposal: speed points
+  let vref;
+  if(bestTime!=null) vref=DSS/bestTime;
+  else { const far=Math.max(...pilots.map(p=>p.dss)); vref=Math.max(...pilots.filter(p=>p.dss>=far-eps).map(p=>p.v)); }
+  const tbStar= vref>0 ? DSS/vref : null;
+  for(const p of pilots){
+    if(p.dss<=0||!vref){ p.vCap=0; p.tStar=null; p.sfNew=0; p.pf=0; p.speedPts=0; continue; }
+    p.vCap= P.cap ? Math.min(p.v,vref) : p.v;
+    p.tStar=DSS/p.vCap;
+    p.sfNew=SFof(p.tStar,tbStar);
+    p.pf= p.status==='goal'?1:(p.status==='ess'?P.fESS:P.fESS*p.dss/DSS);
+    p.speedPts=avSpeed*p.sfNew*p.pf;
+  }
+  const r1=x=>Math.round(x*10)/10;
+  for(const p of pilots){
+    for(const k of ['distPts','timePts','leadPts','arrPts','speedPts']) p[k]=r1(p[k]);
+    p.totalToday=r1(p.distPts+p.timePts+p.leadPts+p.arrPts);
+    p.totalNew=r1(p.distPts+p.speedPts+p.leadPts+p.arrPts);
+    p.delta=p.totalNew-p.totalToday;
+  }
+  const rankBy=k=>{const s=[...pilots].sort((a,b)=>b[k]-a[k]); s.forEach((p,i)=>{p[k+'Rank']=1+s.findIndex(q=>q[k]>=p[k]-1e-9&&q[k]<=p[k]+1e-9)});};
+  rankBy('totalToday'); rankBy('totalNew');
+  return {pilots,TD,n,nPresent,LVR,LV,BD,sumOver,NDA,DVR,DV,bestTime,TVR,TV,taskV,
+    nGoal:goal.length,nESS:ess.length,GR,DW,LW,AW,TW,av,avSpeed,noESS,diff,tEnd,lastESS,lastOut,LCmin,vref,tbStar};
+}
+
+
+{
+const $=id=>document.getElementById(id);
+const DEF={discipline:'HG',sssKm:3,essKm:98,goalKm:100,nomDist:70,minDist:5,nomGoalPct:30,nomTime:1.5,nomLaunchPct:96,absent:0,arrival:true,ltrPct:17.5,essTodayPct:80,fESSPct:60,cap:true,noEssSpeed:true,
+  groups:'100, 99, 90, 70, 50, 30, 10 @ 45, 44.5, 44, 43, 41, 38, 34, 29, 22\n90, 70, 50, 30, 10 @ 50'};
+const KEYS=Object.keys(DEF);
+let state={...DEF};
+try{const s=JSON.parse(localStorage.getItem('gapSpeedSim3')||'null');if(s)state={...DEF,...s};}catch(e){}
+let hidden=new Set(), hiddenKind=new Set(), sortKey='totalNew', sortDir=-1, last=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(x,d=1)=>x==null||!isFinite(x)?'–':x.toFixed(d);
+const hms=h=>{if(h==null||!isFinite(h)||h<=0)return '–';const s=Math.round(h*3600);return `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;};
+const COLORS={dist:'#4fb3e8',time:'#ff7a1a',lead:'#2f9e5c',arr:'#8a6fd1'};
+
+function toForm(){for(const k of KEYS){const el=$(k);if(!el)continue;if(el.type==='checkbox')el.checked=!!state[k];else el.value=state[k];}}
+function fromForm(){for(const k of KEYS){const el=$(k);if(!el)continue;state[k]=el.type==='checkbox'?el.checked:(el.type==='number'?parseFloat(el.value):el.value);}
+  try{localStorage.setItem('gapSpeedSim3',JSON.stringify(state));}catch(e){}}
+function params(){const s=state,n=(v,d)=>isFinite(v)?v:d;return{discipline:s.discipline,sssKm:n(s.sssKm,3),essKm:n(s.essKm,98),goalKm:n(s.goalKm,100),
+  nomDist:n(s.nomDist,70),minDist:n(s.minDist,5),nomGoal:n(s.nomGoalPct,30)/100,nomTime:Math.max(0.01,n(s.nomTime,1.5)),nomLaunch:Math.max(0.01,n(s.nomLaunchPct,96)/100),
+  absent:n(s.absent,0),arrival:!!s.arrival,noEssSpeed:!!s.noEssSpeed,ltr:s.discipline==='HG'?0.175:Math.min(0.26,n(s.ltrPct,26)/100),essToday:s.discipline==='HG'?0.8:0,fESS:n(s.fESSPct,60)/100,cap:!!s.cap,groups:s.groups};}
+
+function speedColor(i,n){const t=n>1?i/(n-1):0;return `hsl(${Math.round(18+t*200)} ${70-t*10}% ${46+t*4}%)`;}
+
+function render(){
+  const P=params(), r=compute(P); last=r;
+  document.querySelectorAll('[data-only]').forEach(e=>e.style.display=e.dataset.only===P.discipline?'':'none');
+  $('essNote').textContent=P.discipline==='HG'?'Today, pilots at ESS but not in goal get 80% of their time and arrival points.':'Today, pilots at ESS but not in goal get no time points.';
+  $('taskHint').textContent=`Speed section ${f(P.essKm-P.sssKm,1)} km, ESS → goal ${f(P.goalKm-P.essKm,1)} km. Distance points count from launch; time and speed points use only the speed section.`;
+  $('marks').innerHTML=[['SSS',P.sssKm],['ESS',P.essKm],['Goal',P.goalKm]].map(([a,b])=>`<span>${a} <b>${f(b,1).replace(/\.0$/,'')} km</b></span>`).join('');
+  if(r.err){$('kpis').innerHTML=`<div class="kpi"><b>–</b><span>${esc(r.err)}</span></div>`;return;}
+  const out=r.pilots.filter(p=>p.status==='out'), gain=out.map(p=>p.delta);
+  const avgGain=gain.length?gain.reduce((a,b)=>a+b,0)/gain.length:0, maxP=out.reduce((m,p)=>!m||p.delta>m.delta?p:m,null);
+  const tot=1000*r.taskV;
+  $('kpis').innerHTML=[
+    ['Task validity',f(r.taskV,3),`${f(tot,0)} points available`],
+    ['In goal / at ESS',`${r.nGoal} / ${r.nESS}`,`of ${r.n} pilots · goal ratio ${f(r.GR*100,1)} %`],
+    ['Points split',`${f(r.av.dist,0)} · ${f(r.av.time,0)} · ${f(r.av.lead,0)}${P.discipline==='HG'?' · '+f(r.av.arr,0):''}`,
+      `<div class="split">${['dist','time','lead','arr'].map(k=>`<i style="width:${tot?r.av[k]/tot*100:0}%;background:${COLORS[k]}" title="${k}"></i>`).join('')}</div>`],
+    ['Landed out: mean gain',`+${f(avgGain,1)}`,maxP?`largest: ${esc(maxP.id)} +${f(maxP.delta,1)}`:'nobody landed out',true],
+  ].map(([t,b,s,hot])=>`<div class="kpi${hot?' hot':''}"><span>${t}</span><b>${b}</b><span>${s}</span></div>`).join('');
+  renderInter(P,r); renderChart(P,r); renderTable(r);
+}
+
+function kv(rows){return rows.map(([a,b,cls])=>`<tr${cls?` class="${cls}"`:''}><td>${a}</td><td class="num">${b}</td></tr>`).join('');}
+function renderInter(P,r){
+  $('validity').innerHTML=kv([
+    ['Pilots flying / present',`${r.n} / ${r.nPresent}`],['Launch validity ratio',f(r.LVR,3)],['Launch validity',f(r.LV,3),'tot'],
+    ['Best distance',f(r.BD,2)+' km'],['Σ distance over min. distance',f(r.sumOver,1)+' km'],['Nominal distance area',f(r.NDA,2)],['DVR',f(r.DVR,3)],['Distance validity',f(r.DV,3),'tot'],
+    ['Best time (speed section)',hms(r.bestTime)],['TVR',f(r.TVR,3)],['Time validity',f(r.TV,3),'tot'],['Task validity',f(r.taskV,3),'tot']]);
+  const tot=1000*r.taskV;
+  const W=[['Distance','dist',r.DW],['Time / speed','time',r.TW],['Leading','lead',r.LW],['Arrival','arr',r.AW]];
+  $('weights').innerHTML=W.map(([n,k,w])=>`<div class="wrow"><span>${n}</span><div class="wbar"><i style="width:${w*100}%;background:${COLORS[k]}"></i></div><span class="num">${f(r.av[k],1)} pts</span></div>`).join('');
+  $('weightTbl').innerHTML=kv([['Goal ratio',`${r.nGoal}/${r.n} = ${f(r.GR,4)}`],...W.map(([n,k,w])=>[n+' weight',f(w*100,2)+' %']),['Available points (total)',f(tot,1),'tot']]);
+  $('refs').innerHTML=kv([
+    ['t<sub>best</sub> (today)',hms(r.bestTime)],[P.discipline==='HG'?'Best time from: all ESS pilots':'Best time from: goal pilots only',r.bestTime?f((P.essKm-P.sssKm)/r.bestTime,2)+' km/h':'–'],
+    ['v<sub>ref</sub> (proposal cap)',f(r.vref,2)+' km/h'],['t*<sub>best</sub> = D<sub>SS</sub>/v<sub>ref</sub>',hms(r.tbStar)],
+    ['f<sub>ESS</sub> proposal / ESS share today',`${f(P.fESS*100,0)} % / ${f(P.essToday*100,0)} %`],
+    ['Last ESS arrival / last landing',`${hms(r.lastESS/3600)} / ${hms(r.lastOut/3600)}`],['maxTime for leading (missing area)',hms(r.tEnd/3600)],['LC<sub>min</sub>',f(r.LCmin,4)],
+    ['Available speed points (proposal)',f(r.avSpeed,0)+(r.noESS?' (nobody at ESS)':'')],
+    ['Pilots landed out (not in goal)',r.n-r.nGoal]]);
+  const box=$('diffBox');
+  if(!r.diff){box.style.display='none';return;}box.style.display='';
+  $('diffInfo').innerHTML=`Look-ahead ${r.diff.LA} slots (${f(r.diff.LA/10,1)} km), ${r.diff.landed} pilots landed out, min. distance slot ${r.diff.minSlot}. The curve is the difficulty fraction added to d/(2·BestDist).`;
+  const pts=r.diff.DS.slice(0,r.diff.bdSlot+1).map((y,i)=>({x:i/10,y}));
+  lineChart($('diffChart'),[{color:COLORS.dist,pts,noDots:true}],{xmax:r.BD,ymin:0,ymax:0.5,ylab:'difficulty fraction',small:true});
+}
+
+function renderChart(P,r){
+  const m=$('metric').value;
+  $('chartTitle').textContent=m==='total'?'Score by landing distance':m==='speed'?'Time points today vs. speed points':'Change in total score';
+  const speeds=[...new Set(r.pilots.map(p=>p.v))].sort((a,b)=>b-a);
+  const series=[];
+  speeds.forEach((v,i)=>{
+    if(hidden.has(v))return;const c=speedColor(i,speeds.length);
+    const ps=r.pilots.filter(p=>p.v===v).sort((a,b)=>a.dist-b.dist||(a.status==='goal')-(b.status==='goal'));
+    const tip=(p,lab,val)=>`${p.id}\n${lab}: ${f(val,1)}\nDistance ${f(p.dist,1)} km · ${p.status}`;
+    if(m==='total'){
+      if(!hiddenKind.has('today'))series.push({color:c,dash:true,pts:ps.map(p=>({x:p.dist,y:p.totalToday,t:tip(p,'Total today',p.totalToday)}))});
+      if(!hiddenKind.has('new'))series.push({color:c,pts:ps.map(p=>({x:p.dist,y:p.totalNew,t:tip(p,'Total proposal',p.totalNew)}))});
+    }else if(m==='speed'){
+      if(!hiddenKind.has('today'))series.push({color:c,dash:true,pts:ps.map(p=>({x:p.dist,y:p.timePts,t:tip(p,'Time points today',p.timePts)}))});
+      if(!hiddenKind.has('new'))series.push({color:c,pts:ps.map(p=>({x:p.dist,y:p.speedPts,t:tip(p,'Speed points',p.speedPts)}))});
+    }else series.push({color:c,pts:ps.map(p=>({x:p.dist,y:p.delta,t:tip(p,'Change',p.delta)}))});
+  });
+  const guides=[{x:P.sssKm,t:'SSS'},{x:P.essKm,t:'ESS'}];
+  if(P.goalKm>P.essKm)guides.push({x:r.TD,t:'Goal'});
+  lineChart($('chart'),series,{xmax:r.TD,guides,ylab:'points'});
+  const kinds= m==='delta' ? [] : (m==='speed' ? [['today','Time points (today)'],['new','Speed points (proposal)']] : [['today','Total today'],['new','Total proposal']]);
+  $('legend').innerHTML=kinds.map(([k,l])=>`<button type="button" class="kind" data-kind="${k}" aria-pressed="${!hiddenKind.has(k)}"><svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" stroke="currentColor" stroke-width="${k==='new'?2.6:1.8}" ${k==='today'?'stroke-dasharray="5 4"':''}/></svg>${l}</button>`).join('')+(kinds.length?'<span class="brk"></span>':'')+speeds.map((v,i)=>`<button type="button" data-v="${v}" aria-pressed="${!hidden.has(v)}"><i style="background:${speedColor(i,speeds.length)}"></i>${v} km/h</button>`).join('');
+}
+
+function nice(max){if(max<=0)return 1;const p=10**Math.floor(Math.log10(max)),n=max/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p;}
+function lineChart(svg,series,o){
+  const draw=()=>{
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const narrow=W<520,ml=narrow?40:52,mr=o.guides?34:14,mt=o.guides?22:10,mb=34;
+    const all=series.flatMap(s=>s.pts.map(p=>p.y));
+    let ymin=o.ymin??Math.min(0,...all),ymax=o.ymax??Math.max(1,...all);
+    if(o.ymax==null){const st=nice((ymax-ymin)/6);ymax=Math.ceil(ymax/st)*st;ymin=Math.floor(ymin/st)*st;}
+    const X=x=>ml+(x/o.xmax)*(W-ml-mr),Y=y=>mt+(1-(y-ymin)/(ymax-ymin||1))*(H-mt-mb);
+    const ys=nice((ymax-ymin)/(narrow||o.small?4:6)),xs=nice(o.xmax/(narrow?4:8));
+    let g='<g class="grid axis">';
+    for(let y=ymin;y<=ymax+1e-9;y+=ys)g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${ml-6}" y="${Y(y)+4}" text-anchor="end">${+y.toFixed(3)}</text>`;
+    for(let x=0;x<=o.xmax+1e-9;x+=xs)g+=`<text x="${X(x)}" y="${H-mb+18}" text-anchor="middle">${+x.toFixed(1)}</text>`;
+    g+=`<text x="${W-mr}" y="${H-4}" text-anchor="end">km from launch</text></g>`;
+    (o.guides||[]).forEach((gd,i,a)=>{const close=i>0&&X(gd.x)-X(a[i-1].x)<34;g+=`<line class="guide" x1="${X(gd.x)}" x2="${X(gd.x)}" y1="${mt}" y2="${H-mb}"/><text class="guideT" x="${X(gd.x)+(close?3:0)}" y="${mt-7}" text-anchor="${close?'start':(a[i+1]&&X(a[i+1].x)-X(gd.x)<34?'end':'middle')}">${gd.t}</text>`;});
+    for(const s of series){
+      if(!s.pts.length)continue;
+      g+=`<path d="${s.pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join('')}" fill="none" stroke="${s.color}" stroke-width="${s.dash?1.6:2.4}" ${s.dash?'stroke-dasharray="5 4" opacity=".8"':''}/>`;
+      if(!s.noDots)for(const p of s.pts)g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${s.dash?2.6:3.6}" fill="${s.dash?'var(--bg)':s.color}" stroke="${s.color}" stroke-width="1.5"><title>${esc(p.t)}</title></circle>`;
+    }
+    svg.innerHTML=g;
+  };
+  if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._draw&&svg._draw());svg._ro.observe(svg);}
+  svg._draw=draw;draw();
+}
+
+const COLS=[
+  ['id','Pilot',p=>esc(p.id),'s'],['status','Status',p=>`<span class="st ${p.status}">${p.status==='out'?'landed':p.status==='ess'?'ESS':'goal'}</span>`,'s'],
+  ['dist','Dist km',p=>f(p.dist,1)],['dss','SS km',p=>f(p.dss,1)],['tSS','Time',p=>hms(p.tSS)],
+  ['vCap','Speed',p=>p.vCap<p.v-1e-9?`<span class="capped" title="Capped from ${f(p.v,1)} km/h">${f(p.vCap,1)}</span>`:`<span class="${p.status==='out'?'newv':''}">${f(p.vCap,1)}</span>`,'n'],
+  ['distPts','Distance pts',p=>f(p.distPts,1)],
+  ['leadPts','Leading pts',p=>f(p.leadPts,1)],['arrPts','Arrival pts',p=>f(p.arrPts,1)],
+  ['timePts','Time pts',p=>f(p.timePts,1)],['totalToday','Total today',p=>f(p.totalToday,1)],
+  ['speedPts','Speed pts',p=>f(p.speedPts,1),'n'],
+  ['totalNew','Total new',p=>f(p.totalNew,1),'n'],['delta','Δ total',p=>`<span class="${Math.abs(p.delta)>0.05?'newv':''}">${p.delta>0.05?'+':''}${f(p.delta,1)}</span>`,'n']];
+function renderTable(r){
+  const rows=[...r.pilots].sort((a,b)=>{const x=a[sortKey],y=b[sortKey];
+    if(typeof x==='string')return sortDir*x.localeCompare(y,undefined,{numeric:true});return sortDir*((x??-1e9)-(y??-1e9))||b.v-a.v;});
+  $('tbl').innerHTML=`<thead><tr>${COLS.map(([k,l,,t])=>`<th data-k="${k}" class="${t==='n'?'grpNew':''}"${k===sortKey?` aria-sort="${sortDir>0?'ascending':'descending'}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>`+
+    rows.map(p=>`<tr>${COLS.map(([k,,fn,t])=>`<td class="${t==='s'?'':'num'}${t==='n'?' nc':''}">${fn(p)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+}
+
+$('form').addEventListener('input',e=>{if(e.target.id==='discipline'){const hg=e.target.value==='HG';state.ltrPct=hg?17.5:26;$('ltrPct').value=state.ltrPct;}fromForm();render();});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('metric').addEventListener('change',()=>last&&renderChart(params(),last));
+$('legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.kind){const k=b.dataset.kind;hiddenKind.has(k)?hiddenKind.delete(k):hiddenKind.add(k);renderChart(params(),last);return;}
+  const v=+b.dataset.v;hidden.has(v)?hidden.delete(v):hidden.add(v);renderChart(params(),last);});
+$('tbl').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;if(k===sortKey)sortDir=-sortDir;else{sortKey=k;sortDir=(k==='id'||k==='status'||k.endsWith('Rank'))?1:-1;}renderTable(last);});
+$('reset').addEventListener('click',()=>{state={...DEF};hidden.clear();toForm();fromForm();render();});
+$('copyCsv').addEventListener('click',async()=>{
+  if(!last||!last.pilots)return;const ks=COLS.map(c=>c[0]);
+  const csv=[ks.join(','),...last.pilots.map(p=>ks.map(k=>{const v=p[k];return typeof v==='number'?+v.toFixed(4):`"${String(v??'').replace(/"/g,'""')}"`;}).join(','))].join('\n');
+  try{await navigator.clipboard.writeText(csv);$('copyMsg').textContent=`Copied ${last.pilots.length} rows.`;}catch(err){$('copyMsg').textContent='Clipboard not available in this view.';}
+});
+toForm();render();
+}
+</script>
+</body></html>
