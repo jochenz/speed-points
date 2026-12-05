@@ -88,7 +88,7 @@ h2.step{margin-bottom:14px}
       <input type="range" id="penRange" min="0" max="100" step="5" aria-label="Penalty slider">
       <input type="number" id="penPct" min="0" max="100" step="5" aria-label="Penalty in percent"><span class="pct">%</span></div>
     <p class="fess" id="fessLine"></p>
-    <p>A pilot in goal earns 100% of the speed points for their speed. A pilot at ESS without goal earns f<sub>ESS</sub> of them. A pilot who lands before ESS earns f<sub>ESS</sub> × the share of the speed section they flew, and their speed is capped at the fastest goal speed (or, with nobody in goal, the fastest speed of the pilots who flew furthest).</p>
+    <p>A pilot in goal earns 100% of the speed points for their speed. A pilot at ESS without goal earns f<sub>ESS</sub> of them. A pilot who lands before ESS earns f<sub>ESS</sub> × the share of the speed section they flew. For every pilot who does not make goal, the speed is also capped at the fastest goal speed (or, with nobody in goal, the fastest speed of the pilots who flew furthest), so flying faster than the goal pilots never pays without making goal.</p>
     <p class="pfnote" id="pfNote"></p>
   </div>
   <div class="fig pf"><svg id="pfChart" role="img" aria-label="Share of speed points earned by distance flown"></svg></div>
@@ -225,16 +225,16 @@ button:hover{border-color:var(--blue)}
 .tbl th{position:sticky;top:0;background:var(--bg);text-align:right;font-weight:600;padding:8px 8px;border-bottom:2px solid var(--ink);cursor:pointer;white-space:nowrap;user-select:none}
 .tbl th:first-child,.tbl td:first-child,.tbl th:nth-child(2),.tbl td:nth-child(2){text-align:left}
 .tbl td{padding:6px 8px;border-bottom:1px solid var(--line)}.tbl td:first-child{white-space:nowrap}
-.tbl th.grpNew{color:var(--blue);background:var(--nbg)}.tbl td.nc{background:var(--nbg)}.tbl tr:hover td{background:var(--card)}.tbl tr:hover td.nc{background:var(--nbgh)}
+.tbl th.grpNew{color:var(--blue);background:var(--nbg)}.tbl td.nc{background:var(--nbg)}.tbl th.grpMix{color:var(--blue)}.tbl tr:hover td{background:var(--card)}.tbl tr:hover td.nc{background:var(--nbgh)}
 .tbl{--nbg:light-dark(#eaf5fc,#11304c);--nbgh:light-dark(#d9edf9,#173d5e)}
 .tbl th[aria-sort]::after{content:" ↓";color:var(--acc)}.tbl th[aria-sort=ascending]::after{content:" ↑"}
-.pos{color:var(--acc);font-weight:600}.capped{color:var(--acc);font-weight:600;cursor:help}.newv{color:var(--blue);font-weight:600}.st{font-size:12px;padding:1px 7px;border-radius:9px;background:var(--line)}
+.pos{color:var(--acc);font-weight:600}.up{color:#2f9e5c;font-weight:600;font-size:12px}.down{color:#d64545;font-weight:600;font-size:12px}.capped{color:var(--acc);font-weight:600;cursor:help}.newv{color:var(--blue);font-weight:600}.st{font-size:12px;padding:1px 7px;border-radius:9px;background:var(--line)}
 .st.goal{background:#2f9e5c;color:#fff}.st.ess{background:var(--sky);color:var(--skyink)}
 .tblWrap{max-height:80vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>Every pilot</h2>
-  <p class="small muted">Click a column to sort. Time is the time to ESS, or to landing for pilots who land out. The blue columns belong to the proposal; distance, leading and arrival points are the same in both systems. Speed is the speed-section distance divided by the time. It is blue for pilots who land before ESS, since only the proposal uses it for them. Scored speed appears, in orange, only for pilots who land before ESS and fly faster than the fastest goal pilot (or, with nobody in goal, the fastest of the furthest pilots); their speed is capped to that value.</p>
+  <p class="small muted">Click a column to sort. Time is the time to ESS, or to landing for pilots who land out. The blue columns belong to the proposal; distance, leading and arrival points are the same in both systems. Speed is the speed-section distance divided by the time. It is blue for pilots who land before ESS, since only the proposal uses it for them. Scored speed appears, in orange, only for pilots who do not make goal and flew faster than the fastest goal pilot (or, with nobody in goal, the fastest of the furthest pilots); their speed is capped to that value.</p>
   <div class="btns" style="margin:0 0 10px"><button type="button" id="copyCsv">Copy table as CSV</button><span class="hint" id="copyMsg" aria-live="polite" style="align-self:center;margin:0"></span></div>
   <div class="tblWrap"><table class="tbl" id="tbl"></table></div>
 </div></section>
@@ -260,10 +260,10 @@ code{overflow-wrap:anywhere;font-size:13.5px}
   <li>Rounding (12): each point component to one decimal, total to one decimal.</li>
   <li>Proposal (AUT-1): speed points SP = P<sub>time</sub>·SF(t*)·PF, using the same speed fraction as time points. PF = 1 in goal, f<sub>ESS</sub> at ESS without goal, f<sub>ESS</sub>·d<sub>SS</sub>/D<sub>SS</sub> before ESS. Available points are unchanged.
     <ul>
-      <li><b>Pilots who reach ESS</b> (goal or not): t* is their real time in the speed section, and their speed is never capped. With f<sub>ESS</sub> = 80% they score exactly what they score today.</li>
-      <li><b>Pilots who land before ESS</b>: speed v = d<sub>SS</sub>/t, capped at v<sub>ref</sub>; t* = D<sub>SS</sub>/v is the time they would have needed for the whole speed section.</li>
-      <li><b>Cap v<sub>ref</sub></b> = the fastest speed of the pilots in goal. If nobody is in goal: the fastest speed among the pilots who flew furthest. It applies only to pilots who land before ESS, so a fast pilot who reaches ESS without goal does not raise it.</li>
-      <li><b>Reference time</b> for the speed fraction is the normal GAP best time (HG: fastest at ESS, PG: fastest in goal), or D<sub>SS</sub>/v<sub>ref</sub> if there is none.</li>
+      <li><b>Pilots in goal</b>: t* is their real time in the speed section; their speed is never capped.</li>
+      <li><b>Pilots who do not make goal</b> (at ESS or landed before it): speed v = d<sub>SS</sub>/t, capped at v<sub>ref</sub>; t* = D<sub>SS</sub>/v is the time they would have needed for the whole speed section at that speed.</li>
+      <li><b>Cap v<sub>ref</sub></b> = the fastest speed of the pilots in goal. If nobody is in goal: the fastest speed among the pilots who flew furthest. A pilot who reaches ESS without goal therefore never sets the cap, however fast they were.</li>
+      <li><b>Reference time</b> for the speed fraction is t<sub>best</sub> = D<sub>SS</sub>/v<sub>ref</sub>, the time of the fastest goal pilot. In paragliding this equals today's best time. In hang gliding it differs from today when a pilot who missed goal was faster than everyone in goal.</li>
     </ul></li>
 </ul>
 <p class="small muted">Checked against FAI Sporting Code Section 7F, 2026 V1.0.</p>
@@ -409,19 +409,17 @@ function compute(P){
     p.leadPts=av.lead*p.LF;
   }
   // ---- proposal: speed points
-  // Cap for pilots who land before ESS: fastest goal speed, or (nobody in goal)
-  // the fastest speed among the pilots who flew furthest.
+  // Cap for every pilot who does not make goal: the fastest goal speed, or
+  // (nobody in goal) the fastest speed among the pilots who flew furthest.
   let vref;
   if(goal.length) vref=Math.max(...goal.map(p=>DSS/p.tSS));
-  else { const far=Math.max(...pilots.map(p=>p.dist)); vref=Math.max(...pilots.filter(p=>p.dist>=far-eps&&p.dss>0).map(p=>p.v),0); }
-  // Speed-fraction reference: the normal GAP best time; without one, D_SS / v_ref.
-  const tbStar= bestTime!=null ? bestTime : (vref>0 ? DSS/vref : null);
+  else { const far=Math.max(...pilots.map(p=>p.dist)); vref=Math.max(...pilots.filter(p=>p.dist>=far-eps&&p.dss>0).map(p=>DSS*(p.dss/DSS)/p.tSS),0); }
+  // Speed-fraction reference: the time of the reference speed over the speed section.
+  const tbStar= vref>0 ? DSS/vref : null;
   for(const p of pilots){
     if(p.dss<=0||!tbStar){ p.vCap=0; p.tStar=null; p.sfNew=0; p.pf=0; p.speedPts=0; continue; }
-    if(p.status==='out'){                       // landed before ESS: projected time, speed capped
-      p.vCap= P.cap&&vref>0 ? Math.min(p.v,vref) : p.v;
-      p.tStar=DSS/p.vCap;
-    } else { p.vCap=p.v; p.tStar=p.tSS; }       // reached ESS: real time, never capped
+    if(p.status==='goal'){ p.vCap=p.v; p.tStar=p.tSS; }            // in goal: real time, never capped
+    else { p.vCap=P.cap?Math.min(p.v,vref):p.v; p.tStar=DSS/p.vCap; } // not in goal: capped speed
     p.sfNew=SFof(p.tStar,tbStar);
     p.pf= p.status==='goal'?1:(p.status==='ess'?P.fESS:P.fESS*p.dss/DSS);
     p.speedPts=avSpeed*p.sfNew*p.pf;
@@ -557,7 +555,7 @@ function renderInter(P,r){
   $('weightTbl').innerHTML=kv([['Goal ratio',`${r.nGoal}/${r.n} = ${f(r.GR,4)}`],...W.map(([n,k,w])=>[n+' weight',f(w*100,2)+' %']),['Available points (total)',f(tot,1),'tot']]);
   $('refs').innerHTML=kv([
     ['t<sub>best</sub> (today)',hms(r.bestTime)],[P.discipline==='HG'?'Best time from: all ESS pilots':'Best time from: goal pilots only',r.bestTime?f((P.essKm-P.sssKm)/r.bestTime,2)+' km/h':'–'],
-    ['Speed cap v<sub>ref</sub> (pilots before ESS)',f(r.vref,2)+' km/h'+(r.nGoal?' · fastest in goal':' · fastest of furthest')],['Speed-fraction reference time',hms(r.tbStar)+(r.bestTime!=null?' · GAP best time':' · D<sub>SS</sub>/v<sub>ref</sub>')],
+    ['Speed cap v<sub>ref</sub> (pilots not in goal)',f(r.vref,2)+' km/h'+(r.nGoal?' · fastest in goal':' · fastest of furthest')],['Speed-fraction reference time (proposal)',hms(r.tbStar)+' · D<sub>SS</sub>/v<sub>ref</sub>'],
     ['f<sub>ESS</sub> proposal / ESS share today',`${f(P.fESS*100,0)} % / ${f(P.essToday*100,0)} %`],
     ['Last ESS arrival / last landing',`${hms(r.lastESS/3600)} / ${hms(r.lastOut/3600)}`],['maxTime for leading (missing area)',hms(r.tEnd/3600)],['LC<sub>min</sub>',f(r.LCmin,4)],
     ['Available speed points (proposal)',f(r.avSpeed,0)+(r.noESS?' (nobody at ESS)':'')],
@@ -620,9 +618,9 @@ function lineChart(svg,series,o){
 }
 
 const COLS=[
-  ['id','Pilot',p=>esc(p.id),'s'],['n','Count',p=>p.n],['status','Status',p=>`<span class="st ${p.status}">${p.status==='out'?'landed':p.status==='ess'?'ESS':'goal'}</span>`,'s'],
+  ['id','Pilot',p=>esc(p.id),'s'],['totalNewRank','Rank',p=>{const d=p.totalTodayRank-p.totalNewRank;return `${p.totalNewRank}${d?` <span class="${d>0?'up':'down'}" title="Today: rank ${p.totalTodayRank}">${d>0?'+':'−'}${Math.abs(d)}</span>`:''}`;}],['status','Status',p=>`<span class="st ${p.status}">${p.status==='out'?'landed':p.status==='ess'?'ESS':'goal'}</span>`,'s'],
   ['dist','Dist km',p=>f(p.dist,1)],['dss','SS km',p=>f(p.dss,1)],['tSS','Time',p=>hms(p.tSS)],
-  ['v','Speed',p=>p.dss>0?`<span class="${p.status==='out'?'newv':''}">${f(p.v,1)}</span>`:'–','n'],
+  ['v','Speed',p=>p.dss>0?`<span class="${p.status==='out'?'newv':''}">${f(p.v,1)}</span>`:'–','m'],
   ['vCap','Scored speed',p=>p.dss>0&&p.vCap<p.v-1e-9?`<span class="capped">${f(p.vCap,1)}</span>`:'','n'],
   ['distPts','Distance pts',p=>f(p.distPts,1)],
   ['leadPts','Leading pts',p=>f(p.leadPts,1)],['arrPts','Arrival pts',p=>f(p.arrPts,1)],
@@ -633,8 +631,8 @@ function uniq(r){const m=new Map();for(const p of r.pilots){const u=m.get(p.id);
 function renderTable(r){
   const rows=uniq(r).sort((a,b)=>{const x=a[sortKey],y=b[sortKey];
     if(typeof x==='string')return sortDir*x.localeCompare(y,undefined,{numeric:true});return sortDir*((x??-1e9)-(y??-1e9))||b.v-a.v;});
-  $('tbl').innerHTML=`<thead><tr>${COLS.map(([k,l,,t])=>`<th data-k="${k}" class="${t==='n'?'grpNew':''}"${k===sortKey?` aria-sort="${sortDir>0?'ascending':'descending'}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>`+
-    rows.map(p=>`<tr>${COLS.map(([k,,fn,t])=>`<td class="${t==='s'?'':'num'}${t==='n'?' nc':''}">${fn(p)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  $('tbl').innerHTML=`<thead><tr>${COLS.map(([k,l,,t])=>`<th data-k="${k}" class="${t==='n'?'grpNew':t==='m'?'grpMix':''}"${k===sortKey?` aria-sort="${sortDir>0?'ascending':'descending'}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>`+
+    rows.map(p=>`<tr>${COLS.map(([k,,fn,t])=>`<td class="${t==='s'?'':'num'}${t==='n'||(t==='m'&&p.status==='out')?' nc':''}">${fn(p)}</td>`).join('')}</tr>`).join('')+'</tbody>';
 }
 
 $('form').addEventListener('input',e=>{if(e.target.id==='discipline'){const hg=e.target.value==='HG';state.ltrPct=hg?17.5:26;$('ltrPct').value=state.ltrPct;}fromForm();render();});
