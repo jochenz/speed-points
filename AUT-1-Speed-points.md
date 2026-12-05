@@ -12,7 +12,7 @@ Among pilots, these time points are often incorrectly referred to as *speed poi
 
 But, time points have their problems or weaknesses and this proposal wants to tackle those.
 
-We propose introducing actual **speed points**, which would reward pilots for their speed throughout the task, regardless of whether they reach ESS or goal. This would address four issues with the current scoring system, in order of importance.
+We propose introducing actual **speed points**, which would reward pilots for their speed throughout the task, regardless of whether they reach ESS or goal. This would address five issues with the current scoring system, in order of importance.
 
 You can try the proposal yourself in the **[speed points simulator](https://speedpoints.wingspan.at)**. It scores a field of virtual pilots with today's GAP and with speed points, without the need for real tracklogs.
 
@@ -90,6 +90,14 @@ Think about two pilots who fly the same distance but one flies considerably fast
 This becomes particularly relevant in tasks where nobody makes goal. For example, an organizer might set an overly ambitious task that pushes too far into stable air. In this situation, should a pilot who flies at half the speed of the fastest pilots really receive the same number of points simply because they eventually hit the same wall?
 
 We believe, just like the original GAP authors, that speed is an important part of XC racing and should be rewarded throughout the task, not only for pilots who reach ESS.
+
+### 5. Stopped tasks: goal pilots lose time points to compensate others
+
+When a task is stopped, pilots who are still in the air cannot reach goal, and under GAP2026 they receive no time points, however fast they flew. To compensate, Section 7F (13.4.5) takes time points away from the pilots in goal: they lose the time points that the best-placed pilot between ESS and goal would have received in goal, and these points are added to the distance points.
+
+This is a workaround with side effects. Pilots who completed the task are penalised for the stop, the rule is hard to explain, and pilots still flying are rewarded for their distance only, not for their speed.
+
+With speed points, every pilot receives speed points for the speed they flew and the progress they made until the stop. The pilots still in the air are rewarded directly, so the pilots in goal no longer need to give up time points.
 
 ## Constraints
 
@@ -198,6 +206,142 @@ The speed cap and the progress factor limit a fast pilot who only gets halfway (
 
 *Figure 3: Speed points by landing position for three speeds. Today (dashed) there are no points until ESS; with the proposal (solid) points grow with distance and the cliff at ESS disappears.*
 
+## Proposed changes to Section 7F (XC Scoring, 2026 V1.0)
+
+All changes below apply only when the new competition parameter **UseSpeedPoints** is enabled. With UseSpeedPoints disabled, scoring is identical to GAP2026.
+
+Section numbers refer to FAI Sporting Code Section 7F, 2026 V1.0. For each change, *Current* summarises the existing rule, and *Proposed* gives the text to add or the replacement text.
+
+### §5 Competition Parameters
+
+*Current:* The numbered list of parameters to be defined before the first task contains Nominal Distance, Minimum Distance and Nominal Time.
+
+*Proposed:* Add to the list:
+
+> 4. UseSpeedPoints (see 5.5)
+
+### §5.5 Speed points (new section)
+
+*Current:* No such section.
+
+*Proposed:* Add:
+
+> **5.5 Speed points**
+>
+> UseSpeedPoints defines whether speed points (12.5) are awarded instead of time points (12.2). Default: no.
+>
+> If UseSpeedPoints is enabled, the NoGoalFactor must also be set. NoGoalFactor is the share of speed points awarded to pilots who did not reach goal (12.5). It is set between 0% and 100%. Default: 70%. Without elevated goal, a NoGoalFactor below 70% is not recommended, as it increases the incentive to take risks to reach goal.
+
+### §9.4.1 Best time
+
+*Current:* Best time is used for time validity (10.3) and for time points (12.2). In hang gliding it is the shortest time of all pilots who reached ESS; in paragliding only pilots in goal are considered.
+
+*Proposed:* Add at the end:
+
+> If UseSpeedPoints is enabled, best time is still used for time validity (10.3). Speed points use the reference time defined in 12.5.
+
+### §11 Points Allocation
+
+*Current:* The available points are distributed between distance, time, leading and arrival points. In hang gliding, if no pilot reaches ESS, no points are available for time and arrival.
+
+*Proposed:* Add at the end:
+
+> If UseSpeedPoints is enabled, the available time points are awarded as speed points (12.5). This also applies if no pilot reaches ESS.
+
+### §12 Pilot score
+
+*Current:* A pilot's score is the sum of distance, time, leading and arrival points, rounded to one decimal place.
+
+*Proposed:* Add after the formula:
+
+> If UseSpeedPoints is enabled, SpeedPoints replaces TimePoints in this sum.
+
+### §12.2 Time points
+
+*Current:* Time points are awarded to pilots who completed the speed section, as a function of their time and the best time.
+
+*Proposed:* Add at the beginning:
+
+> If UseSpeedPoints is enabled, no time points are awarded. Speed points are awarded instead (12.5).
+
+### §12.5 Speed points (new section)
+
+*Current:* No such section.
+
+*Proposed:* Add:
+
+> **12.5 Speed points**
+>
+> If UseSpeedPoints is enabled, speed points replace time points. Every pilot who started the speed section receives speed points, whether or not they reached ESS or goal. The available speed points are equal to the available time points (11).
+>
+> **Speed section distance and time.** The speed section distance of a pilot is the length of the speed section minus the pilot's smallest remaining distance to ESS after their start time. The pilot's time is measured from their start time to the moment this smallest remaining distance was reached. For pilots who reached ESS, this is their time for the speed section (9.4).
+>
+> ```math
+> d_p = D_{SS} - \min_{t \ge startTime_p} r^{ESS}_p(t), \qquad v_p = \frac{d_p}{time_p}
+> ```
+>
+> **Reference speed.** If at least one pilot reached goal, the reference speed is the highest speed of all pilots in goal. If no pilot reached goal, it is the highest speed of the pilots with the longest flown distance.
+>
+> ```math
+> v_{ref} = \begin{cases} \max_{p \in Goal} v_p & \text{if at least one pilot reached goal} \\ \max_{p \in Furthest} v_p & \text{otherwise} \end{cases}
+> ```
+>
+> **Scored speed and projected time.** The speed of a pilot who did not reach goal is limited to the reference speed. The projected time is the time the pilot would need for the whole speed section at that speed. For pilots in goal, the projected time is their time for the speed section.
+>
+> ```math
+> t^*_p = \begin{cases} time_p & p \in Goal \\ \dfrac{D_{SS}}{\min(v_p,\ v_{ref})} & \text{otherwise} \end{cases}, \qquad t_{ref} = \frac{D_{SS}}{v_{ref}}
+> ```
+>
+> **Speed fraction.** The speed fraction is calculated as in 12.2, with the projected time instead of the pilot's time and the reference time instead of the best time. All times are measured in hours.
+>
+> ```math
+> SpeedFraction_p = \max\left(0,\ 1 - \left(\frac{t^*_p - t_{ref}}{\sqrt{t_{ref}}}\right)^{5/6}\right)
+> ```
+>
+> **Progress factor.** Pilots in goal receive their full speed points. Pilots who reached ESS but not goal receive NoGoalFactor of them. Pilots who did not reach ESS receive NoGoalFactor multiplied by the share of the speed section they flew.
+>
+> ```math
+> ProgressFactor_p = \begin{cases} 1 & p \in Goal \\ NoGoalFactor & p \in ESS \setminus Goal \\ NoGoalFactor \cdot \dfrac{d_p}{D_{SS}} & \text{otherwise} \end{cases}
+> ```
+>
+> ```math
+> SpeedPoints_p = SpeedFraction_p \cdot ProgressFactor_p \cdot AvailableSpeedPoints
+> ```
+>
+> Speed points are rounded to one decimal place.
+
+### §13.1 Underflying Elevated Goal
+
+*Current:* The time points of a pilot who reaches an elevated goal below its elevation are multiplied by the GoalAltitudeFactor.
+
+*Proposed:* Add at the end:
+
+> If UseSpeedPoints is enabled, the GoalAltitudeFactor is applied to the pilot's speed points instead.
+
+### §13.2 ESS but not goal
+
+*Current:* A pilot who reaches ESS but not goal loses a portion of their time points, as set by a scoring parameter: 0% of time points in paragliding, and by default 80% of time and arrival points in hang gliding.
+
+*Proposed:* Add at the end:
+
+> If UseSpeedPoints is enabled, the parameter above does not apply to speed points. The reduction for not reaching goal is set by NoGoalFactor (5.5) and is part of the speed points (12.5). In hang gliding, the arrival points of these pilots are still multiplied by 0.8.
+>
+> ```math
+> \forall p \in ESS \setminus Goal:\quad TotalScore_p = DistancePoints_p + LeadingPoints_p + SpeedPoints_p + 0.8 \cdot ArrivalPoints_p \quad \text{(HG)}
+> ```
+>
+> ```math
+> \forall p \in ESS \setminus Goal:\quad TotalScore_p = DistancePoints_p + LeadingPoints_p + SpeedPoints_p \quad \text{(PG)}
+> ```
+
+### §13.4 Stopped tasks
+
+*Current:* In stopped tasks, each pilot is scored only for the scored time window (13.4.4). Time points follow the scheme in 13.4.5: none if no pilot reached goal before the stop; otherwise the time points of pilots in goal are reduced, and the reduction is added to the available distance points.
+
+*Proposed:* Add at the beginning of 13.4.5:
+
+> If UseSpeedPoints is enabled, speed points are awarded as in 12.5, using only the part of each pilot's flight within the scored time window (13.4.4). A pilot's speed section distance and time are determined from that part of the flight. Pilots still flying at the task stop time therefore receive speed points for the distance and speed they achieved until then. The scheme in this section does not apply: time points are not reduced, and no points are moved to distance points. The altitude bonus (13.4.6) is not used for speed points.
+
 ## Conclusion
 
 The proposed change addresses these shortcomings of the current GAP scoring system:
@@ -205,6 +349,7 @@ The proposed change addresses these shortcomings of the current GAP scoring syst
 - **No reward for excessive speed without goal (HG):** Pilots who fly faster than the goal pilots but do not reach goal no longer gain from that speed or take time points away from the pilots in goal. Because leading points are not capped, it remains possible, but much less likely, for such a pilot to win the task.
 - **Improved safety:** Reducing the scoring cliff at ESS removes some of the incentive to take unnecessary risks just to cross an arbitrary boundary.
 - **Better recognition of racing performance:** Pilots should be rewarded for flying faster, even when they do not reach goal.
+- **Simpler and fairer stopped tasks:** Pilots still flying at the stop receive speed points for their speed and progress, so the pilots in goal no longer lose time points to compensate them.
 
 The configurable no-goal factor allows competition organizers to determine the balance between rewarding goal completion and rewarding speed throughout the task, while obviously still awarding an important aspect of XC flying, which is reaching goal.
 
