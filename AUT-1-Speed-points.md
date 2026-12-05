@@ -14,6 +14,8 @@ But, time points have their problems or weaknesses and this proposal wants to ta
 
 We propose introducing actual **speed points**, which would reward pilots for their speed throughout the task, regardless of whether they reach ESS or goal. This would address four issues with the current scoring system, in order of importance.
 
+You can try the proposal yourself in the **[speed points simulator](https://speedpoints.wingspan.at)**. It scores a field of virtual pilots with today's GAP and with speed points, without the need for real tracklogs.
+
 ## Historical background
 
 The way GAP rewards speed today is a product of the technology available when the formula was designed. Before GPS flight recorders were in general use, the only times a scorer could establish reliably were the start time and the time a pilot crossed the goal line. Speed could therefore only be measured as the average speed over the whole course, and only for pilots who actually finished. Rewarding only those pilots for speed was not a statement about what should be rewarded; it was the only thing that could be measured.
@@ -28,9 +30,7 @@ This proposal therefore does not question the original design of GAP. It takes t
 
 Under the current scoring system (time points), a pilot who flies most of the task but fails to reach ESS can receive a disproportionately low score compared to pilots who complete the task **and** compared to the pilots who barely manage any distance on the task.
 
-*The following section needs the numbers checked - this is currently just an indication from experience during comps. The real values are not super important, we all know the penalty for not making goal is very harsh, especially if there are quite a number of pilots who make goal.*
-
-For example, imagine a 100 km task where a pilot flies 90 km, but lands just short of ESS. Despite completing 90% of the task, the pilot may receive only 250 points (when many pilots made goal), while finishing could have delivered at least twice as many, maybe even 4 times as many points. It could be that the pilot flew 90% of the task on his own, doing an incredibly good job, but if the pilot is unlucky at the end, the penalty could be extremely harsh. Yes, the pilot needs have a significantly lower score than those making goal, but potentially only 1/4th of the score is out of proportion.
+For example, take the “Many at goal” scenario in the [speed points simulator](https://speedpoints.wingspan.at): a 100 km hang gliding task in which 60 of 84 pilots make goal. A pilot who flies at 40 km/h, as fast as the fastest goal pilots, but lands at 90 km scores 406 points. Had the same pilot made goal at the same speed, they would have scored 860 points, more than twice as much. With 406 points, they barely beat a pilot who reached goal at 25 km/h (392 points). In paragliding the picture is the same: 463 versus 967 points. It could be that the pilot flew 90% of the task on their own, doing an incredibly good job, but if they are unlucky at the end, the penalty is very harsh. Yes, the pilot should have a significantly lower score than those making goal, but losing more than half of the score is out of proportion. With speed points and the recommended 30% penalty, the same pilot would score 688 points.
 
 We believe that the scoring system should better reflect the actual performance of pilots. Flying 90% of a task should earn a score that reflects that achievement, fairly compared to pilots flying a short distance and to pilots making the correct decisions to actually make goal.
 
@@ -38,7 +38,30 @@ Of course, reaching goal should still be rewarded. The intention is not to elimi
 
 Currently, you are punished twice: once for not making the distance and a second time because you lose all the speed-related points.
 
-### 2. Safety: Too much incentive to cross ESS
+### 2. Hang gliding: a pilot who misses goal can set the best time for everyone
+
+In hang gliding, the best time is set by the fastest pilot to cross ESS, whether or not that pilot reaches goal. A pilot who flies so fast that they cannot make it to goal and lands between ESS and goal therefore sets the reference time, and with it the reference speed, for the whole task. Every pilot who does make goal is measured against a speed that got nobody to goal, and loses time points as a result.
+
+As a result, slower pilots who make goal, lose time points because of a pilot who did not make goal, but was faster. This is not desired at all. Combined with the leading points, such a pilot could easily win the task, because the pilot is rewarded for excessive speed AND all the others are actually punished for that excessive speed!
+
+The [speed points simulator](https://speedpoints.wingspan.at) shows this effect in both the “Many at goal” and the “Few at goal” scenarios. In both, the fastest goal pilots fly at 40 km/h, while one pilot crosses ESS at 45 km/h but lands just short of goal. That pilot's time becomes the best time, and in both scenarios that pilot wins the task:
+
+| Hang gliding | Many at goal | Few at goal |
+|---|---|---|
+| Pilots in goal | 60 of 84 | 5 of 65 |
+| Available time points | 440 (44% of the total) | 153 (15% of the total) |
+| Time points of the fastest goal pilot | 333.8 of 440 | 116.1 of 153 |
+| Time points lost per goal pilot, on average* | 82 | 28 |
+| Pilot who missed goal | 1st, 894.3 points | 1st, 960.1 points |
+| Fastest goal pilot | 2nd, 860.3 points | 2nd, 947.5 points |
+
+\* Compared with a best time set by the fastest goal pilot.
+
+The effect is worse when many pilots make goal, because time points then make up a much larger share of the total. In the “Many at goal” scenario, each goal pilot loses 82 time points on average because of a pilot who did not complete the task.
+
+A speed that did not get anyone to goal should not set the standard for the pilots who did. Capping the speed used for scoring at the fastest goal speed, for everyone who does not make goal, makes the fastest goal pilot the reference again (see the speed cap in the proposed solution).
+
+### 3. Safety: Too much incentive to cross ESS
 
 The current system creates a very strong incentive to cross ESS, because pilots who fail to reach it, might lose a massive amount of points for the day.
 
@@ -52,7 +75,7 @@ If a high-risk landing is attempted and results in an accident, the pilot is pro
 
 A scoring system that does not impose such a severe penalty based on a small difference in distance would reduce this incentive to undertake a risky landing. The difference between making and missing ESS by a few hundred meters should not have such a dramatic impact on the final score that it invokes dangerous flying.
 
-### 3. Speed should also be rewarded when a pilot does not reach goal
+### 4. Speed should also be rewarded when a pilot does not reach goal
 
 Currently, two pilots flying the same distance but not reaching ESS basically receive the same score, regardless of how fast they flew (leading points disregarded).
 
@@ -67,16 +90,6 @@ Think about two pilots who fly the same distance but one flies considerably fast
 This becomes particularly relevant in tasks where nobody makes goal. For example, an organizer might set an overly ambitious task that pushes too far into stable air. In this situation, should a pilot who flies at half the speed of the fastest pilots really receive the same number of points simply because they eventually hit the same wall?
 
 We believe, just like the original GAP authors, that speed is an important part of XC racing and should be rewarded throughout the task, not only for pilots who reach ESS.
-
-### 4. Hang gliding: a fast pilot who misses goal can win the task
-
-In hang gliding, a pilot who crosses ESS but does not reach goal keeps 80% of their time and arrival points, all of their leading points and almost all of their distance points. And because the best time is taken from all pilots who reach ESS, a fast pilot who misses goal also lowers the time points of every pilot in goal. Such a pilot can therefore win the task, which goes against the basic principle that completing the task comes first.
-
-The “Few at goal” scenario in the speed points simulator shows this. Five pilots make goal, the fastest of them at 40 km/h. One pilot crosses ESS at 45 km/h but lands just short of goal. Under the current rules, that pilot wins the task with 960.1 points, ahead of the fastest goal pilot with 947.5 points.
-
-With speed points, the speed of every pilot who does not make goal is capped at the fastest goal speed, and the reference time is that of the fastest goal pilot. With a no-goal penalty of 30% ($f_{ESS}$ = 70%), the fastest goal pilot wins with 984.4 points, and the pilot who missed goal drops to third place with 944.8 points.
-
-Leading points are not capped, so a very fast pilot who misses goal can still come out on top. In the same scenario, a pilot who reaches ESS at 80 km/h without making goal still wins narrowly with a 20% penalty (909.1 versus 908.9 points), but drops to second place with a 30% penalty (894.6 versus 908.9 points). The no-goal penalty therefore has to be chosen high enough if making goal is to stay decisive.
 
 ## Constraints
 
@@ -105,7 +118,9 @@ There should still be a penalty for not reaching goal, but it should be configur
 
 We currently already have this in GAP. You get 80% time points when you reach ESS and 100% only if you reach goal. So, there is a 20% penalty (on the time points) for not making goal.
 
-We suggest to keep that logic, but to make it configurable. If an organizer wants 50% reduction of speed points for those not making goal, he should be able to do so. However, be aware of the risk of introducing a large incentive for reaching goal (landing risk). This risk can be mitigated by using elevated goal. We recommend a default “not goal” penalty of 30% ($f_{ESS}$ = 70%). It is high enough that a fast pilot who misses goal no longer wins the task in realistic scenarios (see issue 4), while keeping the incentive to reach goal moderate. Higher penalties should only be used together with elevated goal, to limit the landing risk.
+We suggest to keep that logic, but to make it configurable. If an organizer wants 50% reduction of speed points for those not making goal, he should be able to do so. However, be aware of the risk of introducing a large incentive for reaching goal (landing risk). This risk can be mitigated by using elevated goal. We recommend a default “not goal” penalty of 30% ($`f_{ESS}`$ = 70%). It is high enough that a fast pilot who misses goal no longer wins the task in realistic scenarios (see issue 2), while keeping the incentive to reach goal moderate. Higher penalties should only be used together with elevated goal, to limit the landing risk.
+
+In the “Few at goal” scenario, a 30% penalty drops the pilot who missed goal to third place (944.8 points), and the fastest goal pilot wins with 984.4 points. Leading points are not capped, so a very fast pilot who misses goal can still come out on top: a pilot who reaches ESS at 80 km/h without making goal still wins narrowly with a 20% penalty (909.1 versus 908.9 points), but drops to second place with a 30% penalty (894.6 versus 908.9 points).
 
 ### 2. A cap on the speed used for scoring
 
@@ -125,7 +140,7 @@ We can introduce actual speed points as an alternative to the current time point
    - If nobody reaches goal, use the fastest task speed among the pilots who flew furthest.
 3. Calculate speed points for all pilots, not only those reaching ESS or goal.
    - Available speed points exactly the same calculation as available time points (no change in the distribution between the different types of points, except for a solution when nobody achieves ESS - needs to be worked on)
-   - Keep using the existing speed factor calculation. The input for that calculation is the pilot’s time vs the best time, so for pilots in goal we use their actual speed section time, and for pilots who do not make goal we use their projected speed section time at their (capped) average speed. The best time is the time of the reference speed over the speed section ($t_{best} = D_{SS} / v_{ref}$), i.e. the time of the fastest pilot in goal. This way, the speed factor calculation is essentially the same as we do for time points.
+   - Keep using the existing speed factor calculation. The input for that calculation is the pilot’s time vs the best time, so for pilots in goal we use their actual speed section time, and for pilots who do not make goal we use their projected speed section time at their (capped) average speed. The best time is the time of the reference speed over the speed section ($`t_{best} = D_{SS} / v_{ref}`$), i.e. the time of the fastest pilot in goal. This way, the speed factor calculation is essentially the same as we do for time points.
    - Calculate the progress factor which expresses the proportional aspect (get speed points for the distance you flew, taking the not-at-goal penalty into account).
    - Speed points = Speed factor \* progress factor \* available speed points
 
@@ -135,33 +150,39 @@ We can introduce actual speed points as an alternative to the current time point
 
 ![Figure 1: share of the speed points a pilot receives, depending on how far they got](proposal-images/figure-1-progress-factor.png)
 
-*Figure 1: Share of the speed points a pilot receives, depending on how far they got (f<sub>ESS</sub> = 80%).*
+*Figure 1: Share of the speed points a pilot receives, depending on how far they got ($`f_{ESS}`$ = 80%).*
 
 ### Expressed in mathematical formulas
 
-For pilots who do not make goal: speed over the distance flown in the speed section, capped at the reference speed $v_{ref}$ (fastest speed in goal, or the fastest speed among the furthest pilots if nobody reaches goal):
+For pilots who do not make goal: speed over the distance flown in the speed section, capped at the reference speed $`v_{ref}`$ (fastest speed in goal, or the fastest speed among the furthest pilots if nobody reaches goal):
 
-$$v_{p} = min\left( \frac{d_{p}}{t_{p}},v_{ref} \right)$$
+```math
+v_p = \min\left( \frac{d_p}{t_p},\; v_{ref} \right)
+```
 
-Projected time for the whole speed section at that speed (for pilots in goal, $t^{*}_{p}$ is simply their actual time), then the unchanged GAP2020+ speed fraction with $t_{best} = D_{SS} / v_{ref}$:
+Projected time for the whole speed section at that speed (for pilots in goal, $`t^*_p`$ is simply their actual time), then the unchanged GAP2020+ speed fraction with $`t_{best} = D_{SS} / v_{ref}`$:
 
-$$t_{p}^{*} = \frac{D_{SS}}{v_{p}}$$
+```math
+t^*_p = \frac{D_{SS}}{v_p}
+```
 
-$${SF}_{p} = max\left( 0,1 - \left( \frac{t_{p}^{*} - t_{best}}{\sqrt{t_{best}}} \right)^{\frac{5}{6}} \right)$$
+```math
+SF_p = \max\left( 0,\; 1 - \left( \frac{t^*_p - t_{best}}{\sqrt{t_{best}}} \right)^{5/6} \right)
+```
 
 Progress factor (Figure 1) and resulting speed points:
 
-$${PF}_{p} = \left\{ \begin{matrix}
-1 & \text{in goal} \\
-f_{ESS} & \text{at ESS, not in goal} \\
-f_{ESS} \cdot \frac{d_{p}}{D_{SS}} & \text{landed before ESS}
-\end{matrix} \right.\ $$
+```math
+PF_p = \begin{cases} 1 & \text{in goal} \\ f_{ESS} & \text{at ESS, not in goal} \\ f_{ESS} \cdot \dfrac{d_p}{D_{SS}} & \text{landed before ESS} \end{cases}
+```
 
-$${SP}_{p} = P_{time} \cdot {SF}_{p} \cdot {PF}_{p}$$
+```math
+SP_p = P_{time} \cdot SF_p \cdot PF_p
+```
 
 ## Worked examples
 
-A typical HG task: 100 km speed section, 60 pilots launched, 18 in goal, fastest pilot at 40 km/h, no-goal factor 80%. All values are calculated with the GAP2026 formulas; the full calculation is in Appendix B.
+A typical HG task: 100 km speed section, 60 pilots launched, 18 in goal, fastest pilot at 40 km/h, no-goal factor 80%. All values are calculated with the GAP2026 formulas; the full calculation is in Appendix B. Other scenarios can be explored in the [speed points simulator](https://speedpoints.wingspan.at).
 
 ![Figure 2: time points today and speed points under the proposal for six example pilots](proposal-images/figure-2-example-pilots.png)
 
@@ -181,9 +202,9 @@ The speed cap and the progress factor limit a fast pilot who only gets halfway (
 
 The proposed change addresses these shortcomings of the current GAP scoring system:
 - **A fairer penalty for not reaching goal:** Pilots who complete most of a task should receive points that better reflect their actual performance, rather than suffering a disproportionately large penalty for narrowly missing ESS.
+- **No reward for excessive speed without goal (HG):** Pilots who fly faster than the goal pilots but do not reach goal no longer gain from that speed or take time points away from the pilots in goal. Because leading points are not capped, it remains possible, but much less likely, for such a pilot to win the task.
 - **Improved safety:** Reducing the scoring cliff at ESS removes some of the incentive to take unnecessary risks just to cross an arbitrary boundary.
 - **Better recognition of racing performance:** Pilots should be rewarded for flying faster, even when they do not reach goal.
-- (HG) Make it less likely that a pilot who reaches ESS fast, but not goal, wins the task over a goal pilot. This can however not be avoided due to leading points.
 
 The configurable no-goal factor allows competition organizers to determine the balance between rewarding goal completion and rewarding speed throughout the task, while obviously still awarding an important aspect of XC flying, which is reaching goal.
 
