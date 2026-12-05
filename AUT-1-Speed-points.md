@@ -11,6 +11,12 @@ Among pilots, these time points are often incorrectly referred to as *speed poi
 
 But, time points have their problems or weaknesses and this proposal wants to tackle those.
 
+- The penalty for not reaching goal is disproportionately harsh.
+- Hang gliding: a pilot who misses goal can set the best time for everyone.
+- Safety: too much incentive to cross ESS.
+- Speed is not rewarded when a pilot does not reach goal.
+- Stopped tasks: goal pilots lose time points to compensate others.
+
 We propose introducing actual **speed points**, which would reward pilots for their speed throughout the task, regardless of whether they reach ESS or goal. This would address five issues with the current scoring system, in order of importance.
 
 You can try the proposal yourself in the **[speed points simulator](https://speedpoints.wingspan.at)**. It scores a field of virtual pilots with GAP2026 and with speed points, without the need for real tracklogs.
