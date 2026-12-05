@@ -19,7 +19,8 @@ h2{font-size:24px;margin-bottom:14px}h3{font-size:17px;margin:0 0 8px}
 .scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .muted{color:var(--mute)}.small{font-size:13px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+</head><body>
 
 <style>
 .top{background:var(--sky);color:var(--skyink)}
@@ -262,30 +263,60 @@ button:hover{border-color:var(--blue)}
 <style>
 details{background:var(--card);border-radius:12px;padding:14px 16px}
 summary{cursor:pointer;font:600 17px Outfit,sans-serif;min-height:30px}
-.formulas li{margin:6px 0}.warn{color:var(--acc);font-weight:600}
+.formulas li{margin:6px 0}.formulas details.gapf2{background:var(--bg);margin:10px 0 4px;padding:10px 14px}.formulas details.gapf2>summary{font-size:16px}.formulas .proph{font-size:18px;margin-top:4px}.formulas h3{margin:18px 0 6px;font-size:16px}.formulas p{margin:6px 0}.formulas .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:8px 0}.formulas .katex{font-size:1.05em}.warn{color:var(--acc);font-weight:600}
 code{overflow-wrap:anywhere;font-size:13.5px}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
-<details><summary>Formulas used (Section 7F 2026 V1.0)</summary>
-<ul class="formulas">
-  <li>Launch validity (10.1): LVR = min(1, flying / (present × 96%)); LV = 0.028·LVR + 2.917·LVR² − 1.944·LVR³.</li>
-  <li>Distance validity (10.2): NomDistArea = [(0.3+1)(NomDist−MinDist) + max(0, 0.3(BestDist−NomDist))]/2; DVR = Σ max(0, d−MinDist) / (flying × NomDistArea); DV = min(1, DVR).</li>
-  <li>Time validity (10.3): TVR = min(1, BestTime/NomTime), or min(1, BestDist/NomDist) without a best time; TV = max(0, min(1, −0.271 + 2.912·TVR − 2.098·TVR² + 0.457·TVR³)). Task validity = LV·DV·TV.</li>
-  <li>Best time (9.4.1): HG uses the fastest pilot at ESS; PG uses only pilots in goal.</li>
-  <li>Weights (11): GR = goal / flying; DW = 0.9 − 1.665·GR + 1.713·GR² − 0.587·GR³. HG: LW = (1−DW)·LTR (default 17.5%), AW = (1−DW)·12.5% (0 for Class 2). PG: LW = (1−DW)·LTR (default 26%), or 1−DW if nobody is in goal; AW = 0. TW = 1 − DW − LW − AW. Available points = round(1000·TaskValidity·weight). HG with nobody at ESS: no time or arrival points.</li>
-  <li>Distance points (12.1): distance = max(MinDist, flown). PG: d/BestDist. HG: d/(2·BestDist) + difficulty fraction (100 m slots, look-ahead = max(30, round(30·BestDist/landed out)), RelDiff = Diff/(2·ΣDiff), cumulative from slot 0, interpolated, 0.5 at best distance).</li>
-  <li>Time points (12.2, 13.2): SF = max(0, 1 − ((t − t<sub>best</sub>)/√t<sub>best</sub>)<sup>5/6</sup>), t in hours. At ESS but not in goal: HG 80% of time and arrival points, PG 0%.</li>
-  <li>Leading (12.3.1), all times in s from the start gate, maxTime = max(last landing, last ESS arrival). HG: LC = [Σ (r²<sub>i−1</sub> − r²<sub>i</sub>)·t<sub>i</sub> + maxTime·r²<sub>best</sub>] / (1800·D<sub>SS</sub>²). PG: LC = [Σ r<sub>i</sub>·t<sub>i</sub>·∫weight + r<sub>best</sub>·maxTime·∫<sub>done</sub><sup>1</sup>weight] / (1800·D<sub>SS</sub>), weight(x) = (1−10<sup>−9x</sup>)<sup>5</sup>·(1−10<sup>−3(1−x)</sup>)². With constant speed these are solved analytically (HG) or numerically (PG). LF = max(0, 1 − ((LC − LC<sub>min</sub>)/√LC<sub>min</sub>)<sup>2/3</sup>).</li>
-  <li>Arrival (12.4, HG): AC = 1 − (rank−1)/n<sub>ESS</sub>; AF = 0.2 + 0.037·AC + 0.13·AC² + 0.633·AC³.</li>
-  <li>Rounding (12): each point component to one decimal, total to one decimal.</li>
-  <li>Proposal (AUT-1, full description and formulas in the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">proposal document</a>): speed points SP = P<sub>time</sub>·SF(t*)·PF, using the same speed fraction as time points. PF = 1 in goal, f<sub>ESS</sub> at ESS without goal, f<sub>ESS</sub>·d<sub>SS</sub>/D<sub>SS</sub> before ESS. Available points are unchanged.
-    <ul>
-      <li><b>Pilots in goal</b>: t* is their real time in the speed section; their speed is never capped.</li>
-      <li><b>Pilots who do not make goal</b> (at ESS or landed before it): speed v = d<sub>SS</sub>/t, capped at v<sub>ref</sub>; t* = D<sub>SS</sub>/v is the time they would have needed for the whole speed section at that speed.</li>
-      <li><b>Cap v<sub>ref</sub></b> = the fastest speed of the pilots in goal. If nobody is in goal: the fastest speed among the pilots who flew furthest. A pilot who reaches ESS without goal therefore never sets the cap, however fast they were.</li>
-      <li><b>Reference time</b> for the speed fraction is t<sub>best</sub> = D<sub>SS</sub>/v<sub>ref</sub>, the time of the fastest goal pilot. In paragliding this equals the GAP2026 best time. In hang gliding it differs from GAP2026 when a pilot who missed goal was faster than everyone in goal.</li>
-    </ul></li>
+<details><summary>Formulas used</summary>
+<div class="formulas" id="formulas">
+
+<h3 class="proph">Proposal: speed points (AUT-1)</h3>
+<p>Full description in the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">proposal document</a>. Speed points replace time points; available points are unchanged.</p>
+\[ v_p = \min\left(\frac{d_p}{t_p},\ v_{ref}\right),\qquad t^*_p = \frac{D_{SS}}{v_p},\qquad t_{best} = \frac{D_{SS}}{v_{ref}} \]
+\[ PF_p = \begin{cases} 1 & \text{in goal}\\ f_{ESS} & \text{at ESS, not in goal}\\ f_{ESS}\cdot \dfrac{d_p}{D_{SS}} & \text{landed before ESS}\end{cases}, \qquad SP_p = P_{time}\cdot SF(t^*_p)\cdot PF_p \]
+<ul>
+  <li><b>Pilots in goal:</b> \(t^*_p\) is their real time in the speed section; their speed is never capped.</li>
+  <li><b>Pilots who do not make goal</b> (at ESS or landed before it): their speed is capped at \(v_{ref}\), and \(t^*_p\) is the time they would have needed for the whole speed section at that speed.</li>
+  <li><b>Cap \(v_{ref}\)</b> is the fastest speed of the pilots in goal. If nobody is in goal: the fastest speed among the pilots who flew furthest. A pilot who reaches ESS without goal therefore never sets the cap, however fast they were.</li>
+  <li><b>Reference time</b> \(t_{best} = D_{SS}/v_{ref}\) is the time of the fastest goal pilot. In paragliding this equals the GAP2026 best time. In hang gliding it differs from GAP2026 when a pilot who missed goal was faster than everyone in goal.</li>
 </ul>
+<details class="gapf2"><summary>Unchanged GAP2026 formulas</summary>
+<h3>Validity</h3>
+<p>Launch validity (10.1):</p>
+\[ LVR = \min\left(1,\ \frac{n_{flying}}{n_{present}\cdot 0.96}\right), \qquad LV = 0.028\,LVR + 2.917\,LVR^2 - 1.944\,LVR^3 \]
+<p>Distance validity (10.2), with nominal goal 0.3:</p>
+\[ A_{nom} = \frac{(0.3+1)(D_{nom}-D_{min}) + \max\big(0,\ 0.3\,(D_{best}-D_{nom})\big)}{2}, \qquad DVR = \frac{\sum_p \max(0,\ d_p - D_{min})}{n_{flying}\cdot A_{nom}}, \qquad DV = \min(1, DVR) \]
+<p>Time validity (10.3), with \(TVR = \min(1,\ t_{best}/t_{nom})\), or \(\min(1,\ D_{best}/D_{nom})\) without a best time:</p>
+\[ TV = \max\big(0,\ \min(1,\ -0.271 + 2.912\,TVR - 2.098\,TVR^2 + 0.457\,TVR^3)\big), \qquad \text{task validity} = LV\cdot DV\cdot TV \]
+<p>Best time (9.4.1): HG uses the fastest pilot at ESS; PG uses only pilots in goal.</p>
+
+<h3>Weights and available points (11)</h3>
+\[ GR = \frac{n_{goal}}{n_{flying}}, \qquad DW = 0.9 - 1.665\,GR + 1.713\,GR^2 - 0.587\,GR^3 \]
+\[ \text{HG: } LW = (1-DW)\cdot LTR,\ \ AW = (1-DW)\cdot 0.125 \qquad \text{PG: } LW = \begin{cases}(1-DW)\cdot LTR & GR>0\\ 1-DW & GR=0\end{cases},\ \ AW = 0 \]
+\[ TW = 1 - DW - LW - AW, \qquad P_X = \operatorname{round}(1000\cdot \text{task validity}\cdot X_W) \]
+<p>LTR defaults: HG 17.5%, PG 26%. Arrival is 0 for HG Class 2. HG with nobody at ESS: no time or arrival points.</p>
+
+<h3>Distance points (12.1)</h3>
+<p>Distance \(d = \max(D_{min},\ \text{flown})\). PG: \(DP = P_{dist}\cdot d/D_{best}\). HG:</p>
+\[ DP = P_{dist}\left(\frac{d}{2\,D_{best}} + DF(d)\right) \]
+<p>with the difficulty fraction \(DF\) built from 100 m slots, look-ahead \(\max(30,\ \operatorname{round}(30\,D_{best}/n_{landed}))\) slots, \(RelDiff_i = Diff_i/(2\sum Diff)\), cumulated from slot 0, interpolated, and \(0.5\) at the best distance.</p>
+
+<h3>Time points (12.2, 13.2)</h3>
+\[ SF = \max\left(0,\ 1 - \left(\frac{t - t_{best}}{\sqrt{t_{best}}}\right)^{5/6}\right),\quad t \text{ in hours}, \qquad TP = P_{time}\cdot SF \]
+<p>At ESS but not in goal: HG 80% of time and arrival points, PG 0%.</p>
+
+<h3>Leading points (12.3.1)</h3>
+<p>Times \(t\) in seconds from the start gate, \(r\) = remaining distance to ESS in km, \(t_{max}\) = max(last landing, last ESS arrival).</p>
+\[ \text{HG: } LC = \frac{\sum_i \left(r_{i-1}^2 - r_i^2\right) t_i + t_{max}\, r_{best}^2}{1800\, D_{SS}^2} \]
+\[ \text{PG: } LC = \frac{\sum_i r_i\, t_i \int_{x_{i-1}}^{x_i} w(x)\,dx + r_{best}\, t_{max}\int_{x_{best}}^{1} w(x)\,dx}{1800\, D_{SS}}, \qquad w(x) = \left(1-10^{-9x}\right)^5\left(1-10^{-3(1-x)}\right)^2 \]
+\[ LF = \max\left(0,\ 1 - \left(\frac{LC - LC_{min}}{\sqrt{LC_{min}}}\right)^{2/3}\right), \qquad LP = P_{lead}\cdot LF \]
+<p>With constant speeds these are solved analytically (HG) or numerically (PG).</p>
+
+<h3>Arrival points (12.4, HG)</h3>
+\[ AC = 1 - \frac{rank - 1}{n_{ESS}}, \qquad AF = 0.2 + 0.037\,AC + 0.13\,AC^2 + 0.633\,AC^3, \qquad AP = P_{arr}\cdot AF \]
+<p>Rounding (12): each point component and the total to one decimal.</p>
+</details>
+</div>
 <p class="small muted">The speed points part follows the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">AUT-1 proposal</a>. The GAP2026 formulas follow <a href="https://www.fai.org/page/sporting-code-section-7">FAI Sporting Code Section 7F – XC Scoring 2026 V1.0</a> (on the FAI Section 7 documents page).</p>
 </details>
 </div></section>
@@ -692,4 +723,6 @@ $('copyCsv').addEventListener('click',async()=>{
 toForm();if(!state.groups)state.groups=presetGroups('speed');buildField();render();
 }
 </script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" onload="try{renderMathInElement(document.getElementById('formulas'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}"></script>
 </body></html>
