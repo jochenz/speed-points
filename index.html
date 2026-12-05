@@ -37,7 +37,7 @@ h2.step{margin-bottom:14px}
 <header class="band top"><div class="wrap">
   <h1>Speed points simulator: test the AUT-1 proposal without tracklogs</h1>
   <p>This simulator shows what speed points would change in GAP scoring, without the need for real tracklogs or a scoring program. You describe a field of virtual pilots: where each lands and how fast they flew. Every pilot starts at the same start gate and flies at a constant speed, which is enough to work out each pilot's distance, time, leading and arrival.</p>
-  <p>Each pilot is scored twice: with today's GAP (Section 7F 2026), and with time points replaced by the proposed speed points. Change the penalty for missing goal, the field or the task and every score recalculates.</p>
+  <p>Each pilot is scored twice: with GAP2026 (Section 7F 2026), and with time points replaced by the proposed speed points. Change the penalty for missing goal, the field or the task and every score recalculates.</p>
   <p class="plink"><a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">Read the proposal (CIVL 2027 Plenary, Annexe-41-AUT-1) →</a></p>
 </div></header>
 
@@ -95,8 +95,8 @@ h2.step{margin-bottom:14px}
 <section class="band" id="sportSec" style="padding-bottom:0"><div class="wrap">
   <h2>1. Choose your sport</h2>
   <div class="sport" role="radiogroup" aria-label="Sport">
-    <label><input type="radio" name="sport" value="HG"><div><b>Hang gliding</b><span>Today: 80% of time and arrival points at ESS without goal</span></div></label>
-    <label><input type="radio" name="sport" value="PG"><div><b>Paragliding</b><span>Today: no time points without goal</span></div></label>
+    <label><input type="radio" name="sport" value="HG"><div><b>Hang gliding</b><span>GAP2026: 80% of time and arrival points at ESS without goal</span></div></label>
+    <label><input type="radio" name="sport" value="PG"><div><b>Paragliding</b><span>GAP2026: no time points without goal</span></div></label>
   </div>
 </div></section>
 
@@ -111,8 +111,8 @@ h2.step{margin-bottom:14px}
     <p>A pilot in goal earns 100% of the speed points for their speed. A pilot at ESS without goal earns f<sub>ESS</sub> of them. A pilot who lands before ESS earns f<sub>ESS</sub> × the share of the speed section they flew. For every pilot who does not make goal, the speed is also capped at the fastest goal speed (or, with nobody in goal, the fastest speed of the pilots who flew furthest), so flying faster than the goal pilots never pays without making goal.</p>
     <p class="pfnote" id="pfNote"></p>
   </div>
-  <div><div class="fig pf"><svg id="pfChart" role="img" aria-label="Share of speed points earned by distance flown, proposal versus today"></svg></div>
-    <div class="pfleg"><span><i class="ln"></i>Proposal (speed points)</span><span><i class="ln td"></i>Today (time points)</span><span><i class="sw gain"></i>more points</span><span><i class="sw loss"></i>fewer points</span></div></div>
+  <div><div class="fig pf"><svg id="pfChart" role="img" aria-label="Share of speed points earned by distance flown, proposal versus GAP2026"></svg></div>
+    <div class="pfleg"><span><i class="ln"></i>Proposal (speed points)</span><span><i class="ln td"></i>GAP2026 (time points)</span><span><i class="sw gain"></i>more points</span><span><i class="sw loss"></i>fewer points</span></div></div>
 </div></section>
 
 <section class="band" id="paramSec" style="padding-top:0"><div class="wrap">
@@ -206,11 +206,11 @@ button:hover{border-color:var(--blue)}
 .guide{stroke:var(--mute);stroke-dasharray:3 4}.guideT{fill:var(--mute);font-size:12px}
 </style>
   <div class="chartHead"><div><h2 id="chartTitle" style="font-size:20px">Score by landing distance</h2>
-    <div class="small muted">Solid: proposal. Dashed: today. Each line is one speed. Click the chips below to show or hide either system or any speed; hover a point for its values.</div></div>
+    <div class="small muted">Solid: proposal. Dashed: GAP2026. Each line is one speed. Click the chips below to show or hide either system or any speed; hover a point for its values.</div></div>
     <select id="metric" aria-label="Chart metric">
       <option value="total">Total score</option>
-      <option value="speed">Time points today vs. speed points</option>
-      <option value="delta">Change in total (proposal − today)</option>
+      <option value="speed">Time points (GAP2026) vs. speed points</option>
+      <option value="delta">Change in total (proposal − GAP2026)</option>
     </select></div>
   <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Score by landing distance"></svg></div>
   <div class="legend" id="legend"></div>
@@ -283,10 +283,10 @@ code{overflow-wrap:anywhere;font-size:13.5px}
       <li><b>Pilots in goal</b>: t* is their real time in the speed section; their speed is never capped.</li>
       <li><b>Pilots who do not make goal</b> (at ESS or landed before it): speed v = d<sub>SS</sub>/t, capped at v<sub>ref</sub>; t* = D<sub>SS</sub>/v is the time they would have needed for the whole speed section at that speed.</li>
       <li><b>Cap v<sub>ref</sub></b> = the fastest speed of the pilots in goal. If nobody is in goal: the fastest speed among the pilots who flew furthest. A pilot who reaches ESS without goal therefore never sets the cap, however fast they were.</li>
-      <li><b>Reference time</b> for the speed fraction is t<sub>best</sub> = D<sub>SS</sub>/v<sub>ref</sub>, the time of the fastest goal pilot. In paragliding this equals today's best time. In hang gliding it differs from today when a pilot who missed goal was faster than everyone in goal.</li>
+      <li><b>Reference time</b> for the speed fraction is t<sub>best</sub> = D<sub>SS</sub>/v<sub>ref</sub>, the time of the fastest goal pilot. In paragliding this equals the GAP2026 best time. In hang gliding it differs from GAP2026 when a pilot who missed goal was faster than everyone in goal.</li>
     </ul></li>
 </ul>
-<p class="small muted">The speed points part follows the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">AUT-1 proposal</a>. Today's GAP formulas follow <a href="https://www.fai.org/page/sporting-code-section-7">FAI Sporting Code Section 7F – XC Scoring 2026 V1.0</a> (on the FAI Section 7 documents page).</p>
+<p class="small muted">The speed points part follows the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">AUT-1 proposal</a>. The GAP2026 formulas follow <a href="https://www.fai.org/page/sporting-code-section-7">FAI Sporting Code Section 7F – XC Scoring 2026 V1.0</a> (on the FAI Section 7 documents page).</p>
 </details>
 </div></section>
 
@@ -524,7 +524,7 @@ function drawPF(P){
   const prop=x=>x>=TD?1:x>=P.essKm?f:x<=P.sssKm?0:f*(x-P.sssKm)/(P.essKm-P.sssKm);
   const today=x=>x>=TD?1:(HG&&x>=P.essKm)?0.8:0;
   const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-    const ml=44,mr=36,mt=26,mb=30,X=x=>ml+x/TD*(W-ml-mr),Y=y=>mt+(1-y)*(H-mt-mb);
+    const ml=62,mr=36,mt=26,mb=48,X=x=>ml+x/TD*(W-ml-mr),Y=y=>mt+(1-y)*(H-mt-mb);
     const P2=(pts)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
     const pl=[[0,0],[P.sssKm,0],[P.essKm,f],[TD,f],[TD,1]];
     const tl=HG?[[0,0],[P.essKm,0],[P.essKm,.8],[TD,.8],[TD,1]]:[[0,0],[TD,0],[TD,1]];
@@ -537,16 +537,17 @@ function drawPF(P){
     for(const [x,t,a] of [[P.sssKm,'SSS','middle'],[P.essKm,'ESS','end'],[TD,'Goal','start']])g+=`<line x1="${X(x)}" x2="${X(x)}" y1="${mt}" y2="${H-mb}" stroke="var(--mute)" stroke-dasharray="3 4"/><text class="pfT" x="${X(x)+(a==='start'?3:a==='end'?-3:0)}" y="${H-mb+16}" text-anchor="${a}">${t}</text>`;
     g+=`<path class="pfGain" d="${band(x=>Math.max(prop(x),today(x)),today)}"/><path class="pfLoss" d="${band(today,x=>Math.min(prop(x),today(x)))}"/>`;
     g+=`<path class="pfToday" d="${P2(tl)}"/><path class="pfLine" d="${P2(pl)}"/>`;
+    g+=`<text class="pfT" x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle">task distance flown</text><text class="pfT" transform="translate(14 ${(mt+H-mb)/2}) rotate(-90)" text-anchor="middle">time/speed points awarded</text>`;
     g+=`<circle class="pfDot" cx="${X(TD)}" cy="${Y(1)}" r="6"/><text class="pfV" x="${X(TD)-10}" y="${Y(1)-10}" text-anchor="end">Goal: 100%</text>`;
     const lbY=HG&&Math.abs(f-.8)<.12?Math.min(Y(f),Y(.8))-10:Y(f)-10;
     g+=`<text class="pfV" x="${X(P.essKm)-8}" y="${lbY}" text-anchor="end">Proposal at ESS: ${Math.round(f*100)}%</text>`;
-    if(HG)g+=`<text class="pfTd" x="${X(P.essKm)-8}" y="${Math.abs(f-.8)<.12?lbY+16:Y(.8)-8}" text-anchor="end">Today at ESS: 80%</text>`;
-    else g+=`<text class="pfTd" x="${X(P.essKm)-8}" y="${Y(0)-8}" text-anchor="end">Today: 0% without goal</text>`;
+    if(HG)g+=`<text class="pfTd" x="${X(P.essKm)-8}" y="${Math.abs(f-.8)<.12?lbY+16:Y(.8)-8}" text-anchor="end">GAP2026 at ESS: 80%</text>`;
+    else g+=`<text class="pfTd" x="${X(P.essKm)-8}" y="${Y(0)-8}" text-anchor="end">GAP2026: 0% without goal</text>`;
     svg.innerHTML=g;};
   if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._draw&&svg._draw());svg._ro.observe(svg);}svg._draw=draw;draw();
   $('pfNote').textContent= HG
-    ? `Today, hang gliding awards 80% of time points at ESS without goal (a 20% penalty) and nothing before ESS. The proposal recommends a 30% penalty, and higher penalties only together with elevated goal.`
-    : `Today, paragliding awards no time points without goal, not even at ESS. The proposal recommends a 30% penalty, and higher penalties only together with elevated goal.`;
+    ? `GAP2026 awards hang glider pilots 80% of time points at ESS without goal (a 20% penalty) and nothing before ESS. The proposal recommends a 30% penalty, and higher penalties only together with elevated goal.`
+    : `GAP2026 awards paraglider pilots no time points without goal, not even at ESS. The proposal recommends a 30% penalty, and higher penalties only together with elevated goal.`;
 }
 
 function render(){
@@ -556,7 +557,7 @@ function render(){
   {const pen=Math.round(100-P.fESS*100);if(document.activeElement!==$('penPct'))$('penPct').value=pen;$('penRange').value=pen;
    $('fessLine').innerHTML=`f<sub>ESS</sub> = 1 − penalty = ${100-pen} %`;}
   drawPF(P);
-  $('essNote').textContent=P.discipline==='HG'?'Today, pilots at ESS but not in goal get 80% of their time and arrival points.':'Today, pilots at ESS but not in goal get no time points.';
+  $('essNote').textContent=P.discipline==='HG'?'GAP2026: pilots at ESS but not in goal get 80% of their time and arrival points.':'GAP2026: pilots at ESS but not in goal get no time points.';
   $('psum').textContent=`${P.discipline==='HG'?'Hang gliding':'Paragliding'} · SSS ${+P.sssKm.toFixed(1)} km · ESS ${+P.essKm.toFixed(1)} km · goal ${+P.goalKm.toFixed(1)} km · nominal distance ${P.nomDist} km · nominal time ${P.nomTime} h`+(state.psecOpen?'':' — click to change');
   $('taskHint').textContent=`Speed section ${f(P.essKm-P.sssKm,1)} km, ESS → goal ${f(P.goalKm-P.essKm,1)} km. Distance points count from launch; time and speed points use only the speed section.`;
   $('marks').innerHTML=[['SSS',P.sssKm],['ESS',P.essKm],['Goal',P.goalKm]].map(([a,b])=>`<span>${a} <b>${f(b,1).replace(/\.0$/,'')} km</b></span>`).join('');
@@ -586,9 +587,9 @@ function renderInter(P,r){
   $('weights').innerHTML=W.map(([n,k,w])=>`<div class="wrow"><span>${n}</span><div class="wbar"><i style="width:${w*100}%;background:${COLORS[k]}"></i></div><span class="num">${f(r.av[k],1)} pts</span></div>`).join('');
   $('weightTbl').innerHTML=kv([['Goal ratio',`${r.nGoal}/${r.n} = ${f(r.GR,4)}`],...W.map(([n,k,w])=>[n+' weight',f(w*100,2)+' %']),['Available points (total)',f(tot,1),'tot']]);
   $('refs').innerHTML=kv([
-    ['t<sub>best</sub> (today)',hms(r.bestTime)],[P.discipline==='HG'?'Best time from: all ESS pilots':'Best time from: goal pilots only',r.bestTime?f((P.essKm-P.sssKm)/r.bestTime,2)+' km/h':'–'],
+    ['t<sub>best</sub> (GAP2026)',hms(r.bestTime)],[P.discipline==='HG'?'Best time from: all ESS pilots':'Best time from: goal pilots only',r.bestTime?f((P.essKm-P.sssKm)/r.bestTime,2)+' km/h':'–'],
     ['Speed cap v<sub>ref</sub> (pilots not in goal)',f(r.vref,2)+' km/h'+(r.nGoal?' · fastest in goal':' · fastest of furthest')],['Speed-fraction reference time (proposal)',hms(r.tbStar)+' · D<sub>SS</sub>/v<sub>ref</sub>'],
-    ['f<sub>ESS</sub> proposal / ESS share today',`${f(P.fESS*100,0)} % / ${f(P.essToday*100,0)} %`],
+    ['f<sub>ESS</sub> proposal / ESS share GAP2026',`${f(P.fESS*100,0)} % / ${f(P.essToday*100,0)} %`],
     ['Last ESS arrival / last landing',`${hms(r.lastESS/3600)} / ${hms(r.lastOut/3600)}`],['maxTime for leading (missing area)',hms(r.tEnd/3600)],['LC<sub>min</sub>',f(r.LCmin,4)],
     ['Available speed points (proposal)',f(r.avSpeed,0)+(r.noESS?' (nobody at ESS)':'')],
     ['Pilots landed out (not in goal)',r.n-r.nGoal]]);
@@ -601,7 +602,7 @@ function renderInter(P,r){
 
 function renderChart(P,r){
   const m=$('metric').value;
-  $('chartTitle').textContent=m==='total'?'Score by landing distance':m==='speed'?'Time points today vs. speed points':'Change in total score';
+  $('chartTitle').textContent=m==='total'?'Score by landing distance':m==='speed'?'Time points (GAP2026) vs. speed points':'Change in total score';
   const speeds=[...new Set(r.pilots.map(p=>p.v))].sort((a,b)=>b-a);
   const series=[];
   speeds.forEach((v,i)=>{
@@ -609,17 +610,17 @@ function renderChart(P,r){
     const ps=r.pilots.filter(p=>p.v===v).sort((a,b)=>a.dist-b.dist||(a.status==='goal')-(b.status==='goal'));
     const tip=(p,lab,val)=>`${p.id}\n${lab}: ${f(val,1)}\nDistance ${f(p.dist,1)} km · ${p.status}`;
     if(m==='total'){
-      if(!hiddenKind.has('today'))series.push({color:c,dash:true,pts:ps.map(p=>({x:p.dist,y:p.totalToday,t:tip(p,'Total today',p.totalToday)}))});
+      if(!hiddenKind.has('today'))series.push({color:c,dash:true,pts:ps.map(p=>({x:p.dist,y:p.totalToday,t:tip(p,'Total GAP2026',p.totalToday)}))});
       if(!hiddenKind.has('new'))series.push({color:c,pts:ps.map(p=>({x:p.dist,y:p.totalNew,t:tip(p,'Total proposal',p.totalNew)}))});
     }else if(m==='speed'){
-      if(!hiddenKind.has('today'))series.push({color:c,dash:true,pts:ps.map(p=>({x:p.dist,y:p.timePts,t:tip(p,'Time points today',p.timePts)}))});
+      if(!hiddenKind.has('today'))series.push({color:c,dash:true,pts:ps.map(p=>({x:p.dist,y:p.timePts,t:tip(p,'Time points GAP2026',p.timePts)}))});
       if(!hiddenKind.has('new'))series.push({color:c,pts:ps.map(p=>({x:p.dist,y:p.speedPts,t:tip(p,'Speed points',p.speedPts)}))});
     }else series.push({color:c,pts:ps.map(p=>({x:p.dist,y:p.delta,t:tip(p,'Change',p.delta)}))});
   });
   const guides=[{x:P.sssKm,t:'SSS'},{x:P.essKm,t:'ESS'}];
   if(P.goalKm>P.essKm)guides.push({x:r.TD,t:'Goal'});
   lineChart($('chart'),series,{xmax:r.TD,guides,ylab:'points'});
-  const kinds= m==='delta' ? [] : (m==='speed' ? [['today','Time points (today)'],['new','Speed points (proposal)']] : [['today','Total today'],['new','Total proposal']]);
+  const kinds= m==='delta' ? [] : (m==='speed' ? [['today','Time points (GAP2026)'],['new','Speed points (proposal)']] : [['today','Total GAP2026'],['new','Total proposal']]);
   $('legend').innerHTML=kinds.map(([k,l])=>`<button type="button" class="kind" data-kind="${k}" aria-pressed="${!hiddenKind.has(k)}"><svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" stroke="currentColor" stroke-width="${k==='new'?2.6:1.8}" ${k==='today'?'stroke-dasharray="5 4"':''}/></svg>${l}</button>`).join('')+(kinds.length?'<span class="brk"></span>':'')+`<button type="button" class="allsp" data-all="${speeds.some(v=>hidden.has(v))?'show':'hide'}">${speeds.some(v=>hidden.has(v))?'Show all speeds':'Show no speeds'}</button>`+speeds.map((v,i)=>`<button type="button" data-v="${v}" aria-pressed="${!hidden.has(v)}"><i style="background:${speedColor(i,speeds.length)}"></i>${v} km/h</button>`).join('');
 }
 
@@ -650,13 +651,13 @@ function lineChart(svg,series,o){
 }
 
 const COLS=[
-  ['id','Pilot',p=>esc(p.id),'s'],['totalNewRank','Rank',p=>{const d=p.totalTodayRank-p.totalNewRank;return `${p.totalNewRank}${d?` <span class="${d>0?'up':'down'}" title="Today: rank ${p.totalTodayRank}">${d>0?'+':'−'}${Math.abs(d)}</span>`:''}`;}],['status','Status',p=>`<span class="st ${p.status}">${p.status==='out'?'landed':p.status==='ess'?'ESS':'goal'}</span>`,'s'],
+  ['id','Pilot',p=>esc(p.id),'s'],['totalNewRank','Rank',p=>{const d=p.totalTodayRank-p.totalNewRank;return `${p.totalNewRank}${d?` <span class="${d>0?'up':'down'}" title="GAP2026: rank ${p.totalTodayRank}">${d>0?'+':'−'}${Math.abs(d)}</span>`:''}`;}],['status','Status',p=>`<span class="st ${p.status}">${p.status==='out'?'landed':p.status==='ess'?'ESS':'goal'}</span>`,'s'],
   ['dist','Dist km',p=>f(p.dist,1)],['dss','SS km',p=>f(p.dss,1)],['tSS','Time',p=>hms(p.tSS)],
   ['v','Speed',p=>p.dss>0?`<span class="${p.status==='out'?'newv':''}">${f(p.v,1)}</span>`:'–','m'],
   ['vCap','Scored speed',p=>p.dss>0&&p.vCap<p.v-1e-9?`<span class="capped">${f(p.vCap,1)}</span>`:'','n'],
   ['distPts','Distance pts',p=>f(p.distPts,1)],
   ['leadPts','Leading pts',p=>f(p.leadPts,1)],['arrPts','Arrival pts',p=>f(p.arrPts,1)],
-  ['timePts','Time pts',p=>f(p.timePts,1)],['totalToday','Total today',p=>f(p.totalToday,1)],
+  ['timePts','Time pts',p=>f(p.timePts,1)],['totalToday','Total GAP2026',p=>f(p.totalToday,1)],
   ['speedPts','Speed pts',p=>f(p.speedPts,1),'n'],
   ['totalNew','Total new',p=>f(p.totalNew,1),'n'],['delta','Δ total',p=>`<span class="${Math.abs(p.delta)>0.05?'newv':''}">${p.delta>0.05?'+':''}${f(p.delta,1)}</span>`,'n']];
 function uniq(r){const m=new Map();for(const p of r.pilots){const u=m.get(p.id);if(u)u.n++;else m.set(p.id,Object.assign(Object.create(p),{n:1}));}return [...m.values()];}
