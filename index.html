@@ -110,7 +110,7 @@ h2.step{margin-bottom:14px}
       <input type="range" id="penRange" min="0" max="100" step="5" aria-label="Penalty slider">
       <input type="number" id="penPct" min="0" max="100" step="5" aria-label="Penalty in percent"><span class="pct">%</span></div>
     <p class="fess" id="fessLine"></p>
-    <p>A pilot in goal earns 100% of the speed points for their speed. A pilot at ESS without goal earns f<sub>ESS</sub> of them. A pilot who lands before ESS earns f<sub>ESS</sub> × the share of the speed section they flew. For every pilot who does not make goal, the speed is also capped at the fastest goal speed (or, with nobody in goal, the fastest speed of the pilots who flew furthest), so flying faster than the goal pilots never pays without making goal.</p>
+    <p>A pilot at goal earns 100% of the speed points for their speed. A pilot at ESS without goal earns f<sub>ESS</sub> of them. A pilot who lands before ESS earns f<sub>ESS</sub> × the share of the speed section they flew. For every pilot who does not make goal, the speed is also capped at the fastest goal speed (or, with nobody at goal, the fastest speed of the pilots who flew furthest), so flying faster than the goal pilots never pays without making goal.</p>
     <p class="pfnote" id="pfNote"></p>
   </div>
   <div><div class="fig pf"><svg id="pfChart" role="img" aria-label="Share of speed points earned by distance flown, proposal versus GAP2026"></svg></div>
@@ -256,7 +256,7 @@ button:hover{border-color:var(--blue)}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>Every pilot</h2>
-  <p class="small muted">Click a column to sort. Time is the time to ESS, or to landing for pilots who land out. The blue columns belong to the proposal; distance, leading and arrival points are the same in both systems. Speed is the speed-section distance divided by the time. It is blue for pilots who land before ESS, since only the proposal uses it for them. Scored speed appears, in orange, only for pilots who do not make goal and flew faster than the fastest goal pilot (or, with nobody in goal, the fastest of the furthest pilots); their speed is capped to that value.</p>
+  <p class="small muted">Click a column to sort. Time is the time to ESS, or to landing for pilots who land out. The blue columns belong to the proposal; distance, leading and arrival points are the same in both systems. Speed is the speed-section distance divided by the time. It is blue for pilots who land before ESS, since only the proposal uses it for them. Scored speed appears, in orange, only for pilots who do not make goal and flew faster than the fastest goal pilot (or, with nobody at goal, the fastest of the furthest pilots); their speed is capped to that value.</p>
   <div class="btns" style="margin:0 0 10px"><button type="button" id="copyCsv">Copy table as CSV</button><span class="hint" id="copyMsg" aria-live="polite" style="align-self:center;margin:0"></span></div>
   <div class="tblWrap"><table class="tbl" id="tbl"></table></div>
 </div></section>
@@ -274,12 +274,12 @@ code{overflow-wrap:anywhere;font-size:13.5px}
 <h3 class="proph">Proposal: speed points (AUT-1)</h3>
 <p>Full description in the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">proposal document</a>. Speed points replace time points; available points are unchanged.</p>
 \[ v_p = \min\left(\frac{d_p}{t_p},\ v_{ref}\right),\qquad t^*_p = \frac{D_{SS}}{v_p},\qquad t_{best} = \frac{D_{SS}}{v_{ref}} \]
-\[ PF_p = \begin{cases} 1 & \text{in goal}\\ f_{ESS} & \text{at ESS, not in goal}\\ f_{ESS}\cdot \dfrac{d_p}{D_{SS}} & \text{landed before ESS}\end{cases}, \qquad SP_p = P_{time}\cdot SF(t^*_p)\cdot PF_p \]
+\[ PF_p = \begin{cases} 1 & \text{at goal}\\ f_{ESS} & \text{at ESS, not at goal}\\ f_{ESS}\cdot \dfrac{d_p}{D_{SS}} & \text{landed before ESS}\end{cases}, \qquad SP_p = P_{time}\cdot SF(t^*_p)\cdot PF_p \]
 <ul>
-  <li><b>Pilots in goal:</b> \(t^*_p\) is their real time in the speed section; their speed is never capped.</li>
+  <li><b>Pilots at goal:</b> \(t^*_p\) is their real time in the speed section; their speed is never capped.</li>
   <li><b>Pilots who do not make goal</b> (at ESS or landed before it): their speed is capped at \(v_{ref}\), and \(t^*_p\) is the time they would have needed for the whole speed section at that speed.</li>
-  <li><b>Cap \(v_{ref}\)</b> is the fastest speed of the pilots in goal. If nobody is in goal: the fastest speed among the pilots who flew furthest. A pilot who reaches ESS without goal therefore never sets the cap, however fast they were.</li>
-  <li><b>Reference time</b> \(t_{best} = D_{SS}/v_{ref}\) is the time of the fastest goal pilot. In paragliding this equals the GAP2026 best time. In hang gliding it differs from GAP2026 when a pilot who missed goal was faster than everyone in goal.</li>
+  <li><b>Cap \(v_{ref}\)</b> is the fastest speed of the pilots at goal. If nobody is at goal: the fastest speed among the pilots who flew furthest. A pilot who reaches ESS without goal therefore never sets the cap, however fast they were.</li>
+  <li><b>Reference time</b> \(t_{best} = D_{SS}/v_{ref}\) is the time of the fastest goal pilot. In paragliding this equals the GAP2026 best time. In hang gliding it differs from GAP2026 when a pilot who missed goal was faster than everyone at goal.</li>
 </ul>
 <details class="gapf2"><summary>Unchanged GAP2026 formulas</summary>
 <h3>Validity</h3>
@@ -289,7 +289,7 @@ code{overflow-wrap:anywhere;font-size:13.5px}
 \[ A_{nom} = \frac{(0.3+1)(D_{nom}-D_{min}) + \max\big(0,\ 0.3\,(D_{best}-D_{nom})\big)}{2}, \qquad DVR = \frac{\sum_p \max(0,\ d_p - D_{min})}{n_{flying}\cdot A_{nom}}, \qquad DV = \min(1, DVR) \]
 <p>Time validity (10.3), with \(TVR = \min(1,\ t_{best}/t_{nom})\), or \(\min(1,\ D_{best}/D_{nom})\) without a best time:</p>
 \[ TV = \max\big(0,\ \min(1,\ -0.271 + 2.912\,TVR - 2.098\,TVR^2 + 0.457\,TVR^3)\big), \qquad \text{task validity} = LV\cdot DV\cdot TV \]
-<p>Best time (9.4.1): HG uses the fastest pilot at ESS; PG uses only pilots in goal.</p>
+<p>Best time (9.4.1): HG uses the fastest pilot at ESS; PG uses only pilots at goal.</p>
 
 <h3>Weights and available points (11)</h3>
 \[ GR = \frac{n_{goal}}{n_{flying}}, \qquad DW = 0.9 - 1.665\,GR + 1.713\,GR^2 - 0.587\,GR^3 \]
@@ -304,7 +304,7 @@ code{overflow-wrap:anywhere;font-size:13.5px}
 
 <h3>Time points (12.2, 13.2)</h3>
 \[ SF = \max\left(0,\ 1 - \left(\frac{t - t_{best}}{\sqrt{t_{best}}}\right)^{5/6}\right),\quad t \text{ in hours}, \qquad TP = P_{time}\cdot SF \]
-<p>At ESS but not in goal: HG 80% of time and arrival points, PG 0%.</p>
+<p>At ESS but not at goal: HG 80% of time and arrival points, PG 0%.</p>
 
 <h3>Leading points (12.3.1)</h3>
 <p>Times \(t\) in seconds from the start gate, \(r\) = remaining distance to ESS in km, \(t_{max}\) = max(last landing, last ESS arrival).</p>
@@ -462,7 +462,7 @@ function compute(P){
   }
   // ---- proposal: speed points
   // Cap for every pilot who does not make goal: the fastest goal speed, or
-  // (nobody in goal) the fastest speed among the pilots who flew furthest.
+  // (nobody at goal) the fastest speed among the pilots who flew furthest.
   let vref;
   if(goal.length) vref=Math.max(...goal.map(p=>DSS/p.tSS));
   else { const far=Math.max(...pilots.map(p=>p.dist)); vref=Math.max(...pilots.filter(p=>p.dist>=far-eps&&p.dss>0).map(p=>DSS*(p.dss/DSS)/p.tSS),0); }
@@ -470,8 +470,8 @@ function compute(P){
   const tbStar= vref>0 ? DSS/vref : null;
   for(const p of pilots){
     if(p.dss<=0||!tbStar){ p.vCap=0; p.tStar=null; p.sfNew=0; p.pf=0; p.speedPts=0; continue; }
-    if(p.status==='goal'){ p.vCap=p.v; p.tStar=p.tSS; }            // in goal: real time, never capped
-    else { p.vCap=P.cap?Math.min(p.v,vref):p.v; p.tStar=DSS/p.vCap; } // not in goal: capped speed
+    if(p.status==='goal'){ p.vCap=p.v; p.tStar=p.tSS; }            // at goal: real time, never capped
+    else { p.vCap=P.cap?Math.min(p.v,vref):p.v; p.tStar=DSS/p.vCap; } // not at goal: capped speed
     p.sfNew=SFof(p.tStar,tbStar);
     p.pf= p.status==='goal'?1:(p.status==='ess'?P.fESS:P.fESS*p.dss/DSS);
     p.speedPts=avSpeed*p.sfNew*p.pf;
@@ -548,7 +548,7 @@ function updateField(P,r){
     const n=Math.max(0,Math.round(+g.n||0))*km.length*sp.length; tot+=n;
     el.querySelector('.fcount').textContent=`${n} pilot${n===1?'':'s'}`;
   });
-  $('fsum').textContent= r&&!r.err ? `${r.n} pilots: ${r.nGoal} in goal, ${r.nESS-r.nGoal} at ESS only, ${r.n-r.nESS} landed before ESS` : 'No pilots yet';
+  $('fsum').textContent= r&&!r.err ? `${r.n} pilots: ${r.nGoal} at goal, ${r.nESS-r.nGoal} at ESS only, ${r.n-r.nESS} landed before ESS` : 'No pilots yet';
 }
 
 function drawPF(P){
@@ -589,7 +589,7 @@ function render(){
   {const pen=Math.round(100-P.fESS*100);if(document.activeElement!==$('penPct'))$('penPct').value=pen;$('penRange').value=pen;
    $('fessLine').innerHTML=`f<sub>ESS</sub> = 1 − penalty = ${100-pen} %`;}
   drawPF(P);
-  $('essNote').textContent=P.discipline==='HG'?'GAP2026: pilots at ESS but not in goal get 80% of their time and arrival points.':'GAP2026: pilots at ESS but not in goal get no time points.';
+  $('essNote').textContent=P.discipline==='HG'?'GAP2026: pilots at ESS but not at goal get 80% of their time and arrival points.':'GAP2026: pilots at ESS but not at goal get no time points.';
   $('psum').textContent=`${P.discipline==='HG'?'Hang gliding':'Paragliding'} · SSS ${+P.sssKm.toFixed(1)} km · ESS ${+P.essKm.toFixed(1)} km · goal ${+P.goalKm.toFixed(1)} km · nominal distance ${P.nomDist} km · nominal time ${P.nomTime} h`+(state.psecOpen?'':' — click to change');
   $('taskHint').textContent=`Speed section ${f(P.essKm-P.sssKm,1)} km, ESS → goal ${f(P.goalKm-P.essKm,1)} km. Distance points count from launch; time and speed points use only the speed section.`;
   $('marks').innerHTML=[['SSS',P.sssKm],['ESS',P.essKm],['Goal',P.goalKm]].map(([a,b])=>`<span>${a} <b>${f(b,1).replace(/\.0$/,'')} km</b></span>`).join('');
@@ -600,7 +600,7 @@ function render(){
   const tot=1000*r.taskV;
   $('kpis').innerHTML=[
     ['Task validity',f(r.taskV,3),`${f(tot,0)} points available`],
-    ['In goal / at ESS',`${r.nGoal} / ${r.nESS}`,`of ${r.n} pilots · goal ratio ${f(r.GR*100,1)} %`],
+    ['At goal / at ESS',`${r.nGoal} / ${r.nESS}`,`of ${r.n} pilots · goal ratio ${f(r.GR*100,1)} %`],
     [P.discipline==='HG'?'Points split: distance · time · leading · arrival':'Points split: distance · time · leading',`${f(r.av.dist,0)} · ${f(r.av.time,0)} · ${f(r.av.lead,0)}${P.discipline==='HG'?' · '+f(r.av.arr,0):''}`,
       `<div class="split">${['dist','time','lead','arr'].map(k=>`<i style="width:${tot?r.av[k]/tot*100:0}%;background:${COLORS[k]}" title="${k}"></i>`).join('')}</div>`],
     ['Landed out: mean gain',`+${f(avgGain,1)}`,maxP?`largest: ${esc(maxP.id)} +${f(maxP.delta,1)}`:'nobody landed out',true],
@@ -620,11 +620,11 @@ function renderInter(P,r){
   $('weightTbl').innerHTML=kv([['Goal ratio',`${r.nGoal}/${r.n} = ${f(r.GR,4)}`],...W.map(([n,k,w])=>[n+' weight',f(w*100,2)+' %']),['Available points (total)',f(tot,1),'tot']]);
   $('refs').innerHTML=kv([
     ['t<sub>best</sub> (GAP2026)',hms(r.bestTime)],[P.discipline==='HG'?'Best time from: all ESS pilots':'Best time from: goal pilots only',r.bestTime?f((P.essKm-P.sssKm)/r.bestTime,2)+' km/h':'–'],
-    ['Speed cap v<sub>ref</sub> (pilots not in goal)',f(r.vref,2)+' km/h'+(r.nGoal?' · fastest in goal':' · fastest of furthest')],['Speed-fraction reference time (proposal)',hms(r.tbStar)+' · D<sub>SS</sub>/v<sub>ref</sub>'],
+    ['Speed cap v<sub>ref</sub> (pilots not at goal)',f(r.vref,2)+' km/h'+(r.nGoal?' · fastest at goal':' · fastest of furthest')],['Speed-fraction reference time (proposal)',hms(r.tbStar)+' · D<sub>SS</sub>/v<sub>ref</sub>'],
     ['f<sub>ESS</sub> proposal / ESS share GAP2026',`${f(P.fESS*100,0)} % / ${f(P.essToday*100,0)} %`],
     ['Last ESS arrival / last landing',`${hms(r.lastESS/3600)} / ${hms(r.lastOut/3600)}`],['maxTime for leading (missing area)',hms(r.tEnd/3600)],['LC<sub>min</sub>',f(r.LCmin,4)],
     ['Available speed points (proposal)',f(r.avSpeed,0)+(r.noESS?' (nobody at ESS)':'')],
-    ['Pilots landed out (not in goal)',r.n-r.nGoal]]);
+    ['Pilots landed out (not at goal)',r.n-r.nGoal]]);
   const box=$('diffBox');
   if(!r.diff){box.style.display='none';return;}box.style.display='';
   $('diffInfo').innerHTML=`Look-ahead ${r.diff.LA} slots (${f(r.diff.LA/10,1)} km), ${r.diff.landed} pilots landed out, min. distance slot ${r.diff.minSlot}. The curve is the difficulty fraction added to d/(2·BestDist).`;
