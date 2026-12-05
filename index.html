@@ -604,7 +604,7 @@ function lineChart(svg,series,o){
     let g='<g class="grid axis">';
     for(let y=ymin;y<=ymax+1e-9;y+=ys)g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${ml-6}" y="${Y(y)+4}" text-anchor="end">${+y.toFixed(3)}</text>`;
     for(let x=0;x<=o.xmax+1e-9;x+=xs)g+=`<text x="${X(x)}" y="${H-mb+18}" text-anchor="middle">${+x.toFixed(1)}</text>`;
-    g+=`<text x="${W-mr}" y="${H-4}" text-anchor="end">km from launch</text></g>`;
+    g+=`<text x="${W-mr}" y="${H-4}" text-anchor="end">task distance flown</text></g>`;
     (o.guides||[]).forEach((gd,i,a)=>{const close=i>0&&X(gd.x)-X(a[i-1].x)<34;g+=`<line class="guide" x1="${X(gd.x)}" x2="${X(gd.x)}" y1="${mt}" y2="${H-mb}"/><text class="guideT" x="${X(gd.x)+(close?3:0)}" y="${mt-7}" text-anchor="${close?'start':(a[i+1]&&X(a[i+1].x)-X(gd.x)<34?'end':'middle')}">${gd.t}</text>`;});
     for(const s of series){
       if(!s.pts.length)continue;
