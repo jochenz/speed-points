@@ -78,13 +78,31 @@ h2.step{margin-bottom:14px}
 .fctl .pct{font:600 20px Outfit,sans-serif}
 .fess{font:600 17px Outfit,sans-serif;margin:2px 0 10px}
 .pfnote{font-size:14px;color:var(--mute)}
-.fig.pf{min-height:240px}
-.pfLine{fill:none;stroke:var(--blue);stroke-width:3}.pfArea{fill:var(--blue);opacity:.12}
-.pfDot{fill:var(--blue)}.pfT{fill:var(--mute);font-size:12px}.pfV{fill:var(--ink);font:600 13px Inter,sans-serif}
+.fig.pf{min-height:260px}
+.pfleg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:8px}
+.pfleg span{display:flex;align-items:center;gap:6px}.pfleg .ln{width:22px;border-top:3px solid var(--blue)}.pfleg .ln.td{border-top:2px dashed var(--ink)}
+.pfleg .sw{width:14px;height:12px}.pfleg .gain{background:var(--blue);opacity:.3}.pfleg .loss{background:#d64545;opacity:.4}
+.pfLine{fill:none;stroke:var(--blue);stroke-width:3}
+.pfDot{fill:var(--blue)}.pfToday{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5}.pfGain{fill:var(--blue);opacity:.22}.pfLoss{fill:#d64545;opacity:.3}.pfTd{fill:var(--ink);font:500 13px Inter,sans-serif}.pfT{fill:var(--mute);font-size:12px}.pfV{fill:var(--ink);font:600 13px Inter,sans-serif}
 </style>
+<style>
+.sport{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.sport label{flex:1 1 220px;display:flex;align-items:center;gap:12px;padding:14px 18px;border:2px solid var(--line);border-radius:12px;cursor:pointer;background:var(--bg)}
+.sport label:has(input:checked){border-color:var(--blue);background:var(--card)}
+.sport input{width:22px;height:22px;accent-color:var(--blue);margin:0}
+.sport b{font:600 18px Outfit,sans-serif;display:block}.sport span{font-size:14px;color:var(--mute)}
+</style>
+<section class="band" id="sportSec" style="padding-bottom:0"><div class="wrap">
+  <h2>1. Choose your sport</h2>
+  <div class="sport" role="radiogroup" aria-label="Sport">
+    <label><input type="radio" name="sport" value="HG"><div><b>Hang gliding</b><span>Today: 80% of time and arrival points at ESS without goal</span></div></label>
+    <label><input type="radio" name="sport" value="PG"><div><b>Paragliding</b><span>Today: no time points without goal</span></div></label>
+  </div>
+</div></section>
+
 <section class="band" id="propSec"><div class="wrap prop">
   <div>
-    <h2>1. Set your speed point penalty for not reaching goal</h2>
+    <h2>2. Set your speed point penalty for not reaching goal</h2>
     <p>Under the proposal, every pilot earns speed points, not only those who reach ESS. The penalty is the share of speed points a pilot does <b>not</b> earn when they don't make goal. This is the proposal's only parameter.</p>
     <div class="fctl"><label for="penRange">Penalty</label>
       <input type="range" id="penRange" min="0" max="100" step="5" aria-label="Penalty slider">
@@ -93,14 +111,14 @@ h2.step{margin-bottom:14px}
     <p>A pilot in goal earns 100% of the speed points for their speed. A pilot at ESS without goal earns f<sub>ESS</sub> of them. A pilot who lands before ESS earns f<sub>ESS</sub> × the share of the speed section they flew. For every pilot who does not make goal, the speed is also capped at the fastest goal speed (or, with nobody in goal, the fastest speed of the pilots who flew furthest), so flying faster than the goal pilots never pays without making goal.</p>
     <p class="pfnote" id="pfNote"></p>
   </div>
-  <div class="fig pf"><svg id="pfChart" role="img" aria-label="Share of speed points earned by distance flown"></svg></div>
+  <div><div class="fig pf"><svg id="pfChart" role="img" aria-label="Share of speed points earned by distance flown, proposal versus today"></svg></div>
+    <div class="pfleg"><span><i class="ln"></i>Proposal (speed points)</span><span><i class="ln td"></i>Today (time points)</span><span><i class="sw gain"></i>more points</span><span><i class="sw loss"></i>fewer points</span></div></div>
 </div></section>
 
 <section class="band" id="paramSec" style="padding-top:0"><div class="wrap">
-<details class="psec"><summary><h2>2. Define task and GAP parameters</h2><span class="psum" id="psum"></span></summary>
+<details class="psec"><summary><h2>3. Define task and GAP parameters</h2><span class="psum" id="psum"></span></summary>
 <form class="params" id="form" autocomplete="off">
-  <fieldset class="card"><legend>Discipline and task</legend>
-  <div class="disc"><select id="discipline" aria-label="Discipline"><option value="HG">Hang gliding</option><option value="PG">Paragliding</option></select></div>
+  <fieldset class="card"><legend>Task</legend>
     <p class="hint">Optimised distances from launch.</p>
     <div class="row"><label for="sssKm">SSS at (km)</label><input type="number" id="sssKm" step="0.1" min="0"></div>
     <div class="row"><label for="essKm">ESS at (km)</label><input type="number" id="essKm" step="0.1" min="0"></div>
@@ -126,7 +144,7 @@ h2.step{margin-bottom:14px}
 </div></section>
 
 <section class="band" id="fieldSec" style="padding-top:0"><div class="wrap">
-  <div class="fhead"><h2>3. Define how far and fast the pilots flew</h2>
+  <div class="fhead"><h2>4. Define how far and fast the pilots flew</h2>
     <div class="presets"><span>Presets:</span>
       <button type="button" data-preset="speed">Many at goal</button>
       <button type="button" data-preset="difficult">Few at goal</button>
@@ -171,7 +189,7 @@ button:hover{border-color:var(--blue)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 </style>
 <main class="band" style="padding-top:0"><div class="wrap main">
-<h2 class="step">4. Inspect and compare the scores</h2>
+<h2 class="step">5. Inspect and compare the scores</h2>
 <div class="kpis" id="kpis"></div>
 
 <section>
@@ -260,7 +278,7 @@ code{overflow-wrap:anywhere;font-size:13.5px}
   <li>Leading (12.3.1), all times in s from the start gate, maxTime = max(last landing, last ESS arrival). HG: LC = [Σ (r²<sub>i−1</sub> − r²<sub>i</sub>)·t<sub>i</sub> + maxTime·r²<sub>best</sub>] / (1800·D<sub>SS</sub>²). PG: LC = [Σ r<sub>i</sub>·t<sub>i</sub>·∫weight + r<sub>best</sub>·maxTime·∫<sub>done</sub><sup>1</sup>weight] / (1800·D<sub>SS</sub>), weight(x) = (1−10<sup>−9x</sup>)<sup>5</sup>·(1−10<sup>−3(1−x)</sup>)². With constant speed these are solved analytically (HG) or numerically (PG). LF = max(0, 1 − ((LC − LC<sub>min</sub>)/√LC<sub>min</sub>)<sup>2/3</sup>).</li>
   <li>Arrival (12.4, HG): AC = 1 − (rank−1)/n<sub>ESS</sub>; AF = 0.2 + 0.037·AC + 0.13·AC² + 0.633·AC³.</li>
   <li>Rounding (12): each point component to one decimal, total to one decimal.</li>
-  <li>Proposal (AUT-1): speed points SP = P<sub>time</sub>·SF(t*)·PF, using the same speed fraction as time points. PF = 1 in goal, f<sub>ESS</sub> at ESS without goal, f<sub>ESS</sub>·d<sub>SS</sub>/D<sub>SS</sub> before ESS. Available points are unchanged.
+  <li>Proposal (AUT-1, full description and formulas in the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">proposal document</a>): speed points SP = P<sub>time</sub>·SF(t*)·PF, using the same speed fraction as time points. PF = 1 in goal, f<sub>ESS</sub> at ESS without goal, f<sub>ESS</sub>·d<sub>SS</sub>/D<sub>SS</sub> before ESS. Available points are unchanged.
     <ul>
       <li><b>Pilots in goal</b>: t* is their real time in the speed section; their speed is never capped.</li>
       <li><b>Pilots who do not make goal</b> (at ESS or landed before it): speed v = d<sub>SS</sub>/t, capped at v<sub>ref</sub>; t* = D<sub>SS</sub>/v is the time they would have needed for the whole speed section at that speed.</li>
@@ -268,7 +286,7 @@ code{overflow-wrap:anywhere;font-size:13.5px}
       <li><b>Reference time</b> for the speed fraction is t<sub>best</sub> = D<sub>SS</sub>/v<sub>ref</sub>, the time of the fastest goal pilot. In paragliding this equals today's best time. In hang gliding it differs from today when a pilot who missed goal was faster than everyone in goal.</li>
     </ul></li>
 </ul>
-<p class="small muted">Checked against FAI Sporting Code Section 7F, 2026 V1.0.</p>
+<p class="small muted">The speed points part follows the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">AUT-1 proposal</a>. Today's GAP formulas follow <a href="https://www.fai.org/page/sporting-code-section-7">FAI Sporting Code Section 7F – XC Scoring 2026 V1.0</a> (on the FAI Section 7 documents page).</p>
 </details>
 </div></section>
 
@@ -502,26 +520,38 @@ function updateField(P,r){
 }
 
 function drawPF(P){
-  const svg=$('pfChart'),f=P.fESS;
+  const svg=$('pfChart'),f=P.fESS,HG=P.discipline==='HG',TD=P.goalKm;
+  const prop=x=>x>=TD?1:x>=P.essKm?f:x<=P.sssKm?0:f*(x-P.sssKm)/(P.essKm-P.sssKm);
+  const today=x=>x>=TD?1:(HG&&x>=P.essKm)?0.8:0;
   const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-    const ml=44,mr=36,mt=26,mb=40,TD=P.goalKm,X=x=>ml+x/TD*(W-ml-mr),Y=y=>mt+(1-y)*(H-mt-mb);
-    const pts=[[0,0],[P.sssKm,0],[P.essKm,f],[TD,f]];
-    const line=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+    const ml=44,mr=36,mt=26,mb=30,X=x=>ml+x/TD*(W-ml-mr),Y=y=>mt+(1-y)*(H-mt-mb);
+    const P2=(pts)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+    const pl=[[0,0],[P.sssKm,0],[P.essKm,f],[TD,f],[TD,1]];
+    const tl=HG?[[0,0],[P.essKm,0],[P.essKm,.8],[TD,.8],[TD,1]]:[[0,0],[TD,0],[TD,1]];
+    // shaded difference: blue where the proposal gives more, red where it gives less
+    const xs=[];const n=Math.max(60,Math.round(W));for(let i=0;i<=n;i++)xs.push(i/n*TD*0.99999);
+    for(const k of [P.essKm-1e-6,P.essKm,TD-1e-6])xs.push(k);xs.sort((a,b)=>a-b);
+    const band=(hi,lo)=>{const up=xs.map(x=>[x,hi(x)]),dn=xs.slice().reverse().map(x=>[x,lo(x)]);return P2(up)+P2(dn).replace('M','L')+'Z';};
     let g='';
     for(const y of [0,.5,1])g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text class="pfT" x="${ml-6}" y="${Y(y)+4}" text-anchor="end">${y*100}%</text>`;
     for(const [x,t,a] of [[P.sssKm,'SSS','middle'],[P.essKm,'ESS','end'],[TD,'Goal','start']])g+=`<line x1="${X(x)}" x2="${X(x)}" y1="${mt}" y2="${H-mb}" stroke="var(--mute)" stroke-dasharray="3 4"/><text class="pfT" x="${X(x)+(a==='start'?3:a==='end'?-3:0)}" y="${H-mb+16}" text-anchor="${a}">${t}</text>`;
-    g+=`<path class="pfArea" d="${line}L${X(TD)} ${Y(0)}L${X(0)} ${Y(0)}Z"/><path class="pfLine" d="${line}"/>`;
+    g+=`<path class="pfGain" d="${band(x=>Math.max(prop(x),today(x)),today)}"/><path class="pfLoss" d="${band(today,x=>Math.min(prop(x),today(x)))}"/>`;
+    g+=`<path class="pfToday" d="${P2(tl)}"/><path class="pfLine" d="${P2(pl)}"/>`;
     g+=`<circle class="pfDot" cx="${X(TD)}" cy="${Y(1)}" r="6"/><text class="pfV" x="${X(TD)-10}" y="${Y(1)-10}" text-anchor="end">Goal: 100%</text>`;
-    g+=`<text class="pfV" x="${X(P.essKm)-8}" y="${Y(f)-10}" text-anchor="end">ESS, no goal: ${Math.round(f*100)}%</text>`;
-    g+=`<text class="pfT" x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle">distance flown → share of speed points earned</text>`;
+    const lbY=HG&&Math.abs(f-.8)<.12?Math.min(Y(f),Y(.8))-10:Y(f)-10;
+    g+=`<text class="pfV" x="${X(P.essKm)-8}" y="${lbY}" text-anchor="end">Proposal at ESS: ${Math.round(f*100)}%</text>`;
+    if(HG)g+=`<text class="pfTd" x="${X(P.essKm)-8}" y="${Math.abs(f-.8)<.12?lbY+16:Y(.8)-8}" text-anchor="end">Today at ESS: 80%</text>`;
+    else g+=`<text class="pfTd" x="${X(P.essKm)-8}" y="${Y(0)-8}" text-anchor="end">Today: 0% without goal</text>`;
     svg.innerHTML=g;};
   if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._draw&&svg._draw());svg._ro.observe(svg);}svg._draw=draw;draw();
-  const pen=Math.round((1-f)*100);
-  $('pfNote').textContent=`For comparison, today's hang gliding rules award 80% of time points at ESS without goal (a 20% penalty); paragliding awards none. The proposal recommends a 30% penalty, and higher penalties only together with elevated goal.`;
+  $('pfNote').textContent= HG
+    ? `Today, hang gliding awards 80% of time points at ESS without goal (a 20% penalty) and nothing before ESS. The proposal recommends a 30% penalty, and higher penalties only together with elevated goal.`
+    : `Today, paragliding awards no time points without goal, not even at ESS. The proposal recommends a 30% penalty, and higher penalties only together with elevated goal.`;
 }
 
 function render(){
   const P=params(), r=compute(P); last=r;
+  document.querySelectorAll('input[name=sport]').forEach(r=>r.checked=r.value===P.discipline);
   document.querySelectorAll('[data-only]').forEach(e=>e.style.display=e.dataset.only===P.discipline?'':'none');
   {const pen=Math.round(100-P.fESS*100);if(document.activeElement!==$('penPct'))$('penPct').value=pen;$('penRange').value=pen;
    $('fessLine').innerHTML=`f<sub>ESS</sub> = 1 − penalty = ${100-pen} %`;}
@@ -637,7 +667,8 @@ function renderTable(r){
     rows.map(p=>`<tr>${COLS.map(([k,,fn,t])=>`<td class="${t==='s'?'':'num'}${t==='n'||(t==='m'&&p.status==='out')?' nc':''}">${fn(p)}</td>`).join('')}</tr>`).join('')+'</tbody>';
 }
 
-$('form').addEventListener('input',e=>{if(e.target.id==='discipline'){const hg=e.target.value==='HG';state.ltrPct=hg?17.5:26;$('ltrPct').value=state.ltrPct;}fromForm();render();});
+$('form').addEventListener('input',e=>{fromForm();render();});
+$('sportSec').addEventListener('change',e=>{if(e.target.name!=='sport')return;state.discipline=e.target.value;const hg=state.discipline==='HG';state.ltrPct=hg?17.5:26;$('ltrPct').value=state.ltrPct;save();render();});
 $('form').addEventListener('submit',e=>e.preventDefault());
 document.querySelector('#paramSec .psec').addEventListener('toggle',e=>{state.psecOpen=e.target.open;render();});
 $('propSec').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;const pen=Math.max(0,Math.min(100,v));if(e.target.id==='penRange')$('penPct').value=pen;state.fESSPct=100-pen;save();render();});
