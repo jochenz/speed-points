@@ -9,7 +9,7 @@ The current GAP formula uses time points, which are awarded to pilots who make g
 
 Among pilots, these time points are often incorrectly referred to as *speed points*. In reality, they are time points, as they are only awarded based on the time it took a pilot to reach ESS. A speed is calculated from the time it took to cover the distance of the speed section, but the reference for the calculation is the time in the speed section. Therefore, they are called time points.
 
-But, time points have their problems or weaknesses and this proposal wants to tackle those.
+But, time points have their problems or weaknesses:
 
 - The penalty for not reaching goal is disproportionately harsh.
 - Hang gliding: a pilot who misses goal can set the best time for everyone.
@@ -17,9 +17,9 @@ But, time points have their problems or weaknesses and this proposal wants to ta
 - Speed is not rewarded when a pilot does not reach goal.
 - Stopped tasks: goal pilots lose time points to compensate others.
 
-We propose introducing actual **speed points**, which would reward pilots for their speed throughout the task, regardless of whether they reach ESS or goal. This would address five issues with the current scoring system, in order of importance.
+We propose tackling those issues through the introduction of actual **speed points**, which would reward pilots for their speed throughout the task, regardless of whether they reach ESS or goal.
 
-You can try the proposal yourself in the **[speed points simulator](https://speedpoints.wingspan.at)**. It scores a field of virtual pilots with GAP2026 and with speed points, without the need for real tracklogs.
+You can try the effects of the proposal yourself in the **[speed points simulator](https://speedpoints.wingspan.at)**. It scores a field of virtual pilots with GAP2026 and with speed points, without the need for real tracklogs and compares the result with current GAP 2026.
 
 ## Historical background
 
