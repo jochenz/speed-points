@@ -440,11 +440,11 @@ function compute(P){
 
 {
 const $=id=>document.getElementById(id);
-const DEF={discipline:'HG',sssKm:3,essKm:98,goalKm:100,nomDist:70,minDist:5,nomGoalPct:30,nomTime:1.5,nomLaunchPct:96,absent:0,arrival:true,ltrPct:17.5,essTodayPct:80,fESSPct:60,cap:true,noEssSpeed:true,
+const DEF={discipline:'HG',sssKm:3,essKm:98,goalKm:100,nomDist:70,minDist:5,nomGoalPct:30,nomTime:1.5,nomLaunchPct:96,absent:0,arrival:true,ltrPct:17.5,essTodayPct:80,fESSPct:70,cap:true,noEssSpeed:true,
   groups:null};
 const KEYS=Object.keys(DEF);
 let state={...DEF};
-try{const s=JSON.parse(localStorage.getItem('gapSpeedSim4')||'null');if(s)state={...DEF,...s};}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('gapSpeedSim5')||'null');if(s)state={...DEF,...s};}catch(e){}
 // presets: numbers are % of the goal distance (kept below ESS), 'goal' and 'ess' (halfway ESS→goal)
 const PRESETS={
   speed:[[10,['goal'],[40,39,37,34,29,25]],[1,['ess',90,70,50,30,10],[45,40,34,25]]],
@@ -465,14 +465,14 @@ const COLORS={dist:'#4fb3e8',time:'#ff7a1a',lead:'#2f9e5c',arr:'#8a6fd1'};
 
 function toForm(){for(const k of KEYS){const el=$(k);if(!el)continue;if(el.type==='checkbox')el.checked=!!state[k];else el.value=state[k];}}
 function fromForm(){for(const k of KEYS){const el=$(k);if(!el)continue;state[k]=el.type==='checkbox'?el.checked:(el.type==='number'?parseFloat(el.value):el.value);}
-  try{localStorage.setItem('gapSpeedSim4',JSON.stringify(state));}catch(e){}}
+  try{localStorage.setItem('gapSpeedSim5',JSON.stringify(state));}catch(e){}}
 function params(){const s=state,n=(v,d)=>isFinite(v)?v:d;return{discipline:s.discipline,sssKm:n(s.sssKm,3),essKm:n(s.essKm,98),goalKm:n(s.goalKm,100),
   nomDist:n(s.nomDist,70),minDist:n(s.minDist,5),nomGoal:n(s.nomGoalPct,30)/100,nomTime:Math.max(0.01,n(s.nomTime,1.5)),nomLaunch:Math.max(0.01,n(s.nomLaunchPct,96)/100),
-  absent:n(s.absent,0),arrival:!!s.arrival,noEssSpeed:true,ltr:s.discipline==='HG'?0.175:Math.min(0.26,n(s.ltrPct,26)/100),essToday:s.discipline==='HG'?0.8:0,fESS:n(s.fESSPct,60)/100,cap:true,groups:s.groups};}
+  absent:n(s.absent,0),arrival:!!s.arrival,noEssSpeed:true,ltr:s.discipline==='HG'?0.175:Math.min(0.26,n(s.ltrPct,26)/100),essToday:s.discipline==='HG'?0.8:0,fESS:n(s.fESSPct,70)/100,cap:true,groups:s.groups};}
 
 function speedColor(i,n){const t=n>1?i/(n-1):0;return `hsl(${Math.round(18+t*200)} ${70-t*10}% ${46+t*4}%)`;}
 
-function save(){try{localStorage.setItem('gapSpeedSim4',JSON.stringify(state));}catch(e){}}
+function save(){try{localStorage.setItem('gapSpeedSim5',JSON.stringify(state));}catch(e){}}
 function buildField(){
   $('flines').innerHTML=state.groups.map((g,i)=>`<div class="fline" data-i="${i}">
     <input class="n" type="number" min="0" step="1" data-f="n" value="${esc(g.n)}" aria-label="Count, line ${i+1}"><span class="t">×</span>
@@ -515,7 +515,7 @@ function drawPF(P){
     svg.innerHTML=g;};
   if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._draw&&svg._draw());svg._ro.observe(svg);}svg._draw=draw;draw();
   const pen=Math.round((1-f)*100);
-  $('pfNote').textContent=`For comparison, today's hang gliding rules award 80% of time points at ESS without goal (a 20% penalty); paragliding awards none. The proposal suggests keeping the penalty at 20% or less unless goal is elevated.`;
+  $('pfNote').textContent=`For comparison, today's hang gliding rules award 80% of time points at ESS without goal (a 20% penalty); paragliding awards none. The proposal recommends a 30% penalty, and higher penalties only together with elevated goal.`;
 }
 
 function render(){
