@@ -5,7 +5,7 @@
 <style>
 /* VOICE: a federation scoring desk, exact and calm
    IDEA: the results board pinned up at goal after the task: validity, points split, then every pilot's line
-   PICTURE: the score-by-landing-distance chart, old (dashed) vs new (solid), the cliff at ESS made visible
+   PICTURE: the score-by-task-distance-flown chart, old (dashed) vs new (solid), the cliff at ESS made visible
    COLOUR and TYPE: sky field #4fb3e8, white, ink #10223a, orange #ff7a1a for what changed; Outfit + Inter
    LAYOUT: sky band with findings, parameters column beside chart, intermediate results, full pilot table */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mute:light-dark(#566579,#9fb0c4);--line:light-dark(#dbe3ec,#22344d);--sky:light-dark(#4fb3e8,#16466b);--skyink:light-dark(#0b2340,#eaf5ff);--card:light-dark(#f4f8fb,#102038);--acc:#ff7a1a;--blue:light-dark(#1f6fb2,#6fc0ef)}
@@ -207,14 +207,14 @@ button:hover{border-color:var(--blue)}
 .axis text{fill:var(--mute);font-size:12px}.grid line{stroke:var(--line)}
 .guide{stroke:var(--mute);stroke-dasharray:3 4}.guideT{fill:var(--mute);font-size:12px}
 </style>
-  <div class="chartHead"><div><h2 id="chartTitle" style="font-size:20px">Score by landing distance</h2>
+  <div class="chartHead"><div><h2 id="chartTitle" style="font-size:20px">Score by task distance flown</h2>
     <div class="small muted">Solid: proposal. Dashed: GAP2026. Each line is one speed. Click the chips below to show or hide either system or any speed; hover a point for its values.</div></div>
     <select id="metric" aria-label="Chart metric">
       <option value="total">Total score</option>
       <option value="speed">Time points (GAP2026) vs. speed points</option>
       <option value="delta">Change in total (proposal − GAP2026)</option>
     </select></div>
-  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Score by landing distance"></svg></div>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Score by task distance flown"></svg></div>
   <div class="legend" id="legend"></div>
 </section>
 </div></main>
@@ -634,7 +634,7 @@ function renderInter(P,r){
 
 function renderChart(P,r){
   const m=$('metric').value;
-  $('chartTitle').textContent=m==='total'?'Score by landing distance':m==='speed'?'Time points (GAP2026) vs. speed points':'Change in total score';
+  $('chartTitle').textContent=m==='total'?'Score by task distance flown':m==='speed'?'Time points (GAP2026) vs. speed points':'Change in total score';
   const speeds=[...new Set(r.pilots.map(p=>p.v))].sort((a,b)=>b-a);
   const series=[];
   speeds.forEach((v,i)=>{
