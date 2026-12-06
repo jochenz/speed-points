@@ -153,6 +153,20 @@ If one or more pilots reach goal, the reference speed is the fastest average spe
 
 The average speed of pilots who do not make goal is capped to this reference speed. This **prevents pilots from receiving additional points for excessive speed that did not help them fly further.** In other words, there is nothing to be gained by flying faster than the speed that optimizes XC distance.
 
+### 3. To consider: hang gliding tasks without arrival points
+
+In hang gliding, part of the points go to arrival points: (1 − DistanceWeight) · 12.5% of the available points, which is 79 points in the “Many at goal” scenario. They are awarded by the position at which a pilot crosses ESS: the first pilot receives all of them, and the last pilot to reach ESS at least 20% (7F, 12.4). Arrival points are basically another reward for speed, but one that only pilots who reach ESS receive.
+
+With speed points, the arrival points are the only thing left that jumps at ESS. The “Demo ESS bump” preset of the [speed points simulator](https://speedpoints.wingspan.at) shows this: a 40 km/h pilot who flies 100 m beyond ESS scores 64 points more than a pilot who stops 100 m before it (822 versus 757 points). Their speed points differ by less than one point; 63 of the 64 points are arrival points. Two hundred metres worth 64 points looks artificial, while a whole kilometre elsewhere in the task is worth only a few distance and speed points.
+
+We therefore suggest considering hang gliding tasks without arrival points. There is a precedent: paragliding dropped arrival points in 2014, and hang gliding Class 2 in 2023. Section 7F already describes how this works for Class 2: the arrival weight is 0, and its share goes to the time points (TimeWeight = 1 − DistanceWeight − LeadingWeight − ArrivalWeight), which become speed points under this proposal. In the “Demo ESS bump” scenario without arrival points:
+
+- **The bump at ESS disappears:** the pilots 100 m before and after ESS score 813 and 814 points.
+- **More points are available for speed:** 520 instead of 441, so speed is still rewarded, but steadily over the whole task.
+- **The fastest goal pilots keep their score** (973 points). Fast goal pilots gain a little (744 to 769 points at 34 km/h), and slow goal pilots lose a little (421 to 410 points at 25 km/h), because arrival points gave every pilot at ESS at least 20%, while speed points depend on speed only.
+
+You can try this in the simulator: choose hang gliding and the “Demo ESS bump” preset, open “Define task and GAP parameters” and switch off “Arrival points”. Today, arrival points are mandatory in hang gliding Classes 1 and 5: Section 7F has no parameter to switch them off. This is not part of the proposed changes to Section 7F below. If speed points are accepted, we might prepare a proposal next year to make arrival points optional in the Sporting Code, so that organizers can choose to run hang gliding tasks without them, as Class 2 already does.
+
 ## The algorithm to calculate speed points
 
 We can introduce actual speed points as an alternative to the current time points. The calculation would work as follows:
@@ -360,7 +374,7 @@ In hang gliding, the table shows the same four pilots in the scenarios of Exampl
 
 In the “Few at goal” scenario, distance points dominate the score, so the NoGoalFactor has less effect: over the full range, the 44 km/h pilot who flew 95 km moves from 773 to 922 points, while the five goal pilots score between 798 and 990 points.
 
-In both disciplines, the proposal removes the step in the points at ESS. The only step left is at goal, where a pilot gains the share of the speed points that is not awarded without goal. The lower the NoGoalFactor, the bigger that step and the stronger the incentive to reach goal at any cost, which is why a NoGoalFactor below 50% should only be used together with elevated goal. The NoGoalFactor should also stay clearly below 100%, so that goal still validates the flight. You can explore the whole range for both disciplines in the [speed points simulator](https://speedpoints.wingspan.at) with the slider, in step 2 or right below the comparison chart.
+In both disciplines, the proposal removes the step in the time and speed points at ESS. In hang gliding, only the arrival points still jump at ESS (see “To consider: hang gliding tasks without arrival points”). The only step left in the speed points is at goal, where a pilot gains the share of the speed points that is not awarded without goal. The lower the NoGoalFactor, the bigger that step and the stronger the incentive to reach goal at any cost, which is why a NoGoalFactor below 50% should only be used together with elevated goal. The NoGoalFactor should also stay clearly below 100%, so that goal still validates the flight. You can explore the whole range for both disciplines in the [speed points simulator](https://speedpoints.wingspan.at) with the slider, in step 2 or right below the comparison chart.
 
 ## Proposed changes to Section 7F (XC Scoring, 2026 V1.0)
 
@@ -386,7 +400,7 @@ Section numbers refer to FAI Sporting Code Section 7F, 2026 V1.0. For each chang
 >
 > UseSpeedPoints defines whether speed points (12.5) are awarded instead of time points (12.2). Default: no.
 >
-> If UseSpeedPoints is enabled, the NoGoalFactor must also be set. NoGoalFactor is the share of speed points awarded to pilots who did not reach goal (12.5). It is set between 0% and 100%. Default: 70%. Recommended: 50% to 70%. Without elevated goal, a NoGoalFactor below 50% is not recommended, as it increases the incentive to take risks to reach goal.
+> If UseSpeedPoints is enabled, the NoGoalFactor must also be set. NoGoalFactor is the share of speed points awarded to pilots who did not reach goal (12.5). It is set between 0% and 100%. Default: 70%. Recommended: 50% to 70%. Without elevated goal, a NoGoalFactor below 50% is not recommended, as it increases the incentive to take risks to reach goal. Above 70% is not recommended since it removes the award and incentive to reach goal (the essence of XC racing).
 
 ### §9.4.1 Best time
 

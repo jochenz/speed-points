@@ -150,15 +150,16 @@ h2.step{margin-bottom:14px}
 <section class="band" id="fieldSec" style="padding-top:0"><div class="wrap">
   <div class="fhead"><h2>4. Define how far and fast the pilots flew</h2>
     <div class="presets"><span>Presets:</span>
-      <button type="button" data-preset="speed">Many at goal</button>
-      <button type="button" data-preset="difficult">Few at goal</button>
-      <button type="button" data-preset="nogoal">Nobody at goal</button>
-      <button type="button" data-preset="noess">Nobody reaches ESS</button>
-      <button type="button" data-preset="fastess">Very fast pilot at ESS</button></div></div>
+      <button type="button" data-preset="speed" title="A normal task in which most pilots reach goal. Shows that pilots at goal keep their points, while pilots who fly almost the whole task fast now earn speed points.">Many at goal</button>
+      <button type="button" data-preset="difficult" title="A difficult task in which only 5 pilots reach goal and distance points dominate. Shows that flying far and fast is rewarded, while reaching goal still pays.">Few at goal</button>
+      <button type="button" data-preset="nogoal" title="Some pilots reach ESS, but nobody reaches goal. Shows how speed points work when the reference speed comes from the fastest of the pilots who got furthest.">Nobody at goal</button>
+      <button type="button" data-preset="noess" title="Nobody reaches ESS. GAP2026 awards no time points at all; speed points still reward the pilots who flew far and fast.">Nobody reaches ESS</button>
+      <button type="button" data-preset="fastess" title="Hang gliding only. One pilot crosses ESS 10% faster than the goal pilots but misses goal. With GAP2026, their time becomes the best time for everyone and they win the task; with speed points, the goal pilots keep the reference." data-hg-only>Very fast pilot at ESS</button>
+      <button type="button" data-preset="essbump" title="Hang gliding only. Pilots 100 m before and 100 m after ESS. Shows that speed points have no step at ESS; the remaining jump comes from the arrival points, which only pilots who reach ESS receive." data-hg-only>Demo ESS bump</button></div></div>
   <div class="marks"><span id="marks" class="marksIn" style="display:contents"></span><span class="fsum" id="fsum" style="border:0;background:none"></span></div>
   <div class="flines" id="flines"></div>
   <button type="button" class="fadd" id="fadd">+ Add line</button>
-  <p class="fhelp">Each line adds <i>count</i> × every distance × every speed. Distances are the km of the task each pilot flew; anything at or beyond goal is goal, between ESS and goal means ESS without goal. You can also type <code>goal</code> or <code>ess</code>. Speeds are km/h, flown constantly through the speed section. Presets scale to the current task distances and use paraglider speeds when paragliding is selected.</p>
+  <p class="fhelp">Each line adds <i>count</i> × every distance × every speed. Distances are the km of the task each pilot flew; anything at or beyond goal is goal, between ESS and goal means ESS without goal. You can also type <code>goal</code> or <code>ess</code>. Speeds are km/h, flown constantly through the speed section. Presets scale to the current task distances and use paraglider speeds when paragliding is selected. Switching sport keeps the current field; click a preset to load it for the selected sport. Hover over a preset to see what it demonstrates.</p>
 </div></section>
 
 <style>
@@ -512,17 +513,22 @@ const PRESETS={
   nogoal:[[1,['ess',90,70,50,30,10],[40,39,37,34,29,25]]],
   noess:[[1,[90,70,50,30,10],[40,39,37,34,29,25]]],
   // exceptional case: one pilot crosses ESS faster than the goal pilots but misses goal (sets the best time in HG GAP2026)
-  fastess:[[10,['goal'],[40,39,37,34,29,25]],[1,['ess',97,75,50,30,10],[44,40,34,25]]]};
+  fastess:[[10,['goal'],[40,39,37,34,29,25]],[1,['ess',97,75,50,30,10],[44,40,34,25]]],
+  // pilots 100 m before and 100 m after ESS, to show the step at ESS (in hang gliding: arrival points)
+  essbump:[[10,['goal'],[40,39,37,34,29,25]],[1,['essPlus','essMinus',75,50,30,10],[40,34,25]],[1,['essMinus',75,50,30,10],[44]]]};
 
 // paragliding presets use paraglider speeds (about 85% of the hang glider speeds above)
 const PG_SPEED={44:37,40:34,39:33,38:32,37:31,35:30,34:29,30:26,29:25,25:21};
 function presetGroups(key){
   const P=params(),r1=x=>Math.round(x*10)/10,pg=P.discipline==='PG';
-  return PRESETS[key].map(([n,ds,vs])=>({n,dists:[...new Set(ds.map(d=>d==='goal'?r1(P.goalKm):d==='ess'?r1((P.essKm+P.goalKm)/2):r1(Math.min(d/100*P.goalKm,P.essKm-0.5))))].join(', '),speeds:vs.map(v=>pg?(PG_SPEED[v]??Math.round(v*.85)):v).join(', ')}));
+  return PRESETS[key].map(([n,ds,vs])=>({n,dists:[...new Set(ds.map(d=>d==='goal'?r1(P.goalKm):d==='ess'?r1((P.essKm+P.goalKm)/2):d==='essPlus'?r1(P.essKm+0.1):d==='essMinus'?r1(P.essKm-0.1):r1(Math.min(d/100*P.goalKm,P.essKm-0.5))))].join(', '),speeds:vs.map(v=>pg?(PG_SPEED[v]??Math.round(v*.85)):v).join(', ')}));
 }
 // the last chosen preset stays active (and follows a change of sport) until the field is edited
-function usePreset(key){state.preset=key;state.groups=presetGroups(key);markPreset();}
-function markPreset(){document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.preset===state.preset));
+function usePreset(key){state.groups=presetGroups(key);markPreset();}
+// "Very fast pilot at ESS" and "Demo ESS bump" only show hang gliding effects, so they are hidden for paragliding
+// a preset button shows as selected while the field is exactly that preset (for the current sport and task distances)
+const fieldKey=gs=>JSON.stringify((gs||[]).map(g=>[String(g.n).trim(),String(g.dists).trim(),String(g.speeds).trim()]));
+function markPreset(){const cur=fieldKey(state.groups);document.querySelectorAll('[data-preset]').forEach(b=>{b.hidden=b.hasAttribute('data-hg-only')&&state.discipline==='PG';b.setAttribute('aria-pressed',!b.hidden&&fieldKey(presetGroups(b.dataset.preset))===cur);});
 }
 if(!Array.isArray(state.groups))state.groups=null;
 let hidden=new Set(), hiddenKind=new Set(), sortKey='totalNew', sortDir=-1, last=null;
@@ -599,7 +605,7 @@ function drawPF(P){
 }
 
 function render(){
-  const P=params(), r=compute(P); last=r;
+  const P=params(), r=compute(P); last=r; markPreset();
   document.querySelectorAll('input[name=sport]').forEach(r=>r.checked=r.value===P.discipline);
   document.querySelectorAll('[data-only]').forEach(e=>e.style.display=e.dataset.only===P.discipline?'':'none');
   {const pen=Math.round(P.fESS*100);
@@ -719,7 +725,7 @@ function renderTable(r){
 }
 
 $('form').addEventListener('input',e=>{fromForm();render();});
-$('sportSec').addEventListener('change',e=>{if(e.target.name!=='sport')return;state.discipline=e.target.value;const hg=state.discipline==='HG';state.ltrPct=hg?17.5:26;$('ltrPct').value=state.ltrPct;if(state.preset){usePreset(state.preset);buildField();}save();render();});
+$('sportSec').addEventListener('change',e=>{if(e.target.name!=='sport')return;state.discipline=e.target.value;const hg=state.discipline==='HG';state.ltrPct=hg?17.5:26;$('ltrPct').value=state.ltrPct;save();render();});
 $('form').addEventListener('submit',e=>e.preventDefault());
 document.querySelector('#paramSec .psec').addEventListener('toggle',e=>{state.psecOpen=e.target.open;render();});
 // the NoGoalFactor can be set in step 2 and below the comparison chart; both controls stay in sync
@@ -731,9 +737,9 @@ $('legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   const v=+b.dataset.v;hidden.has(v)?hidden.delete(v):hidden.add(v);renderChart(params(),last);});
 $('tbl').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;if(k===sortKey)sortDir=-sortDir;else{sortKey=k;sortDir=(k==='id'||k==='status'||k.endsWith('Rank'))?1:-1;}renderTable(last);});
 $('reset').addEventListener('click',()=>{state={...DEF};hidden.clear();toForm();fromForm();usePreset('speed');save();buildField();render();});
-$('flines').addEventListener('input',e=>{const el=e.target.closest('.fline'),k=e.target.dataset.f;if(!el||!k)return;state.groups[+el.dataset.i][k]=e.target.value;state.preset=null;markPreset();save();render();});
-$('flines').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;state.groups.splice(+b.closest('.fline').dataset.i,1);state.preset=null;markPreset();save();buildField();render();});
-$('fadd').addEventListener('click',()=>{const last=state.groups[state.groups.length-1];state.groups.push({n:1,dists:last?last.dists:'',speeds:''});state.preset=null;markPreset();save();buildField();render();const ins=document.querySelectorAll('.fline .v');ins[ins.length-1]?.focus();});
+$('flines').addEventListener('input',e=>{const el=e.target.closest('.fline'),k=e.target.dataset.f;if(!el||!k)return;state.groups[+el.dataset.i][k]=e.target.value;save();render();});
+$('flines').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;state.groups.splice(+b.closest('.fline').dataset.i,1);save();buildField();render();});
+$('fadd').addEventListener('click',()=>{const last=state.groups[state.groups.length-1];state.groups.push({n:1,dists:last?last.dists:'',speeds:''});save();buildField();render();const ins=document.querySelectorAll('.fline .v');ins[ins.length-1]?.focus();});
 document.querySelector('.presets').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(!b)return;usePreset(b.dataset.preset);save();buildField();render();});
 $('copyCsv').addEventListener('click',async()=>{
   if(!last||!last.pilots)return;const ks=COLS.map(c=>c[0]);
