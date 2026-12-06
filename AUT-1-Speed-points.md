@@ -35,7 +35,7 @@ This proposal therefore does not question the original design of GAP. It takes t
 
 Under the current scoring system (time points), a pilot who flies most of the task but fails to reach ESS can receive a disproportionately low score compared to pilots who complete the task **and** compared to the pilots who barely manage any distance on the task.
 
-For example, take the “Many at goal” scenario in the [speed points simulator](https://speedpoints.wingspan.at): a 100 km hang gliding task in which 60 of 84 pilots make goal. A pilot who flies at 40 km/h, as fast as the fastest goal pilots, but flies only 90 km of the task scores 406 points. Had the same pilot made goal at the same speed, they would have scored 860 points, more than twice as much. With 406 points, they barely beat a pilot who reached goal at 25 km/h (392 points). In paragliding the picture is the same: 463 versus 967 points. It could be that the pilot flew 90% of the task on their own, doing an incredibly good job, but if they are unlucky at the end, the penalty is very harsh. Yes, the pilot should have a significantly lower score than those making goal, but losing more than half of the score is out of proportion. With speed points and the recommended 30% penalty, the same pilot would score 688 points; with a 20% penalty, 729 points. The penalty sets this balance, and you can try other values in the simulator.
+For example, take the “Many at goal” scenario in the [speed points simulator](https://speedpoints.wingspan.at): a 100 km hang gliding task in which 60 of 84 pilots make goal. A pilot who flies at 40 km/h, as fast as the fastest goal pilots, but flies only 90 km of the task scores 410 points. Had the same pilot made goal at the same speed, they would have scored 882 points, more than twice as much. With 410 points, they barely beat a pilot who reached goal at 25 km/h (395 points). In paragliding the picture is the same: 467 versus 972 points. It could be that the pilot flew 90% of the task on their own, doing an incredibly good job, but if they are unlucky at the end, the penalty is very harsh. Yes, the pilot should have a significantly lower score than those making goal, but losing more than half of the score is out of proportion. With speed points and the recommended 30% penalty, the same pilot would score 692 points; with a 20% penalty, 733 points. The penalty sets this balance, and you can try other values in the simulator.
 
 We believe that the scoring system should better reflect the actual performance of pilots. Flying 90% of a task should earn a score that reflects that achievement, fairly compared to pilots flying a short distance and to pilots making the correct decisions to actually make goal.
 
@@ -49,20 +49,22 @@ In hang gliding, the best time is set by the fastest pilot to cross ESS, whether
 
 As a result, slower pilots who make goal lose time points because of a pilot who did not make goal, but was faster. This is clearly undesirable. Combined with the leading points, such a pilot could easily win the task, because the pilot is rewarded for excessive speed and all the others are actually punished for that excessive speed.
 
-The [speed points simulator](https://speedpoints.wingspan.at) shows this effect in both the “Many at goal” and the “Few at goal” scenarios. In both, the fastest goal pilots fly at 40 km/h, while one pilot crosses ESS at 45 km/h but does not reach goal. That pilot's time becomes the best time, and in both scenarios that pilot wins the task:
+The [speed points simulator](https://speedpoints.wingspan.at) shows this effect in both the “Many at goal” and the “Few at goal” scenarios. In both, the fastest goal pilots fly at 40 km/h, while one pilot crosses ESS at 44 km/h, only 10% faster, but does not reach goal. That pilot's time becomes the best time, and in both scenarios that pilot wins the task:
 
 | Hang gliding | Many at goal | Few at goal |
 |---|---|---|
 | Pilots at goal | 60 of 84 | 5 of 65 |
 | Available time points | 440 (44% of the total) | 153 (15% of the total) |
-| Time points of the fastest goal pilot | 333.8 of 440 | 116.1 of 153 |
-| Time points lost per goal pilot, on average* | 82 | 28 |
+| Time points of the fastest goal pilot | 351.0 of 440 | 122.1 of 153 |
+| Time points lost per goal pilot, on average* | 68 | 23 |
 | Pilot who missed goal | 1st, 894.3 points | 1st, 960.1 points |
-| Fastest goal pilot | 2nd, 860.3 points | 2nd, 947.5 points |
+| Fastest goal pilot | 2nd, 881.5 points | 2nd, 954.9 points |
 
 \* Compared with a best time set by the fastest goal pilot.
 
-The effect is worse when many pilots make goal, because time points then make up a much larger share of the total. In the “Many at goal” scenario, each goal pilot loses 82 time points on average because of a pilot who did not complete the task.
+The effect is worse when many pilots make goal, because time points then make up a much larger share of the total. In the “Many at goal” scenario, each goal pilot loses 68 time points on average because of a pilot who did not complete the task.
+
+The pilot who missed goal does not even need a large speed advantage. In the “Many at goal” scenario, that pilot receives about as many time points as the fastest goal pilot (352 versus 351); the win comes from the leading points (110 versus 83). In this scenario, a pilot who crosses ESS without making goal wins the task from about 43.5 km/h, less than 9% faster than the fastest goal pilots.
 
 A speed that did not get anyone to goal should not set the standard for the pilots who did. Capping the speed used for scoring at the fastest goal speed, for everyone who does not make goal, makes the fastest goal pilot the reference again (see the speed cap in the proposed solution).
 
@@ -131,7 +133,7 @@ We currently already have this in GAP. You get 80% time points when you reach ES
 
 We suggest keeping that logic, but to make it configurable. If an organizer wants a 50% reduction of speed points for those not making goal, they should be able to do so. However, be aware of the risk of introducing a large incentive for reaching goal (landing risk). This risk can be mitigated by using elevated goal. We recommend a default no-goal penalty of 30%, i.e. a NoGoalFactor ($`f_{ESS}`$) of 70%. It is high enough that a fast pilot who misses goal no longer wins the task in realistic scenarios (see issue 2), while keeping the incentive to reach goal moderate. Higher penalties should only be used together with elevated goal, to limit the landing risk. The slider in step 2 of the [simulator](https://speedpoints.wingspan.at) shows how the balance shifts with the penalty, for any of the scenarios.
 
-In the “Few at goal” scenario, a 30% penalty drops the pilot who missed goal to third place (944.8 points), and the fastest goal pilot wins with 984.4 points. Leading points are not capped, so a very fast pilot who misses goal can still come out on top: a pilot who reaches ESS at 80 km/h without making goal still wins narrowly with a 20% penalty (909.1 versus 908.9 points), but drops to second place with a 30% penalty (894.6 versus 908.9 points).
+In the “Few at goal” scenario, a 30% penalty drops the pilot who missed goal to third place (944.8 points), and the fastest goal pilot wins with 985.8 points. Leading points are not capped, so a very fast pilot who misses goal can still come out on top: a pilot who reaches ESS at 80 km/h without making goal still wins narrowly with a 20% penalty (909.1 versus 908.9 points), but drops to second place with a 30% penalty (894.6 versus 908.9 points).
 
 ### 2. A cap on the speed used for scoring
 
@@ -193,24 +195,24 @@ SP_p = P_{time} \cdot SF_p \cdot PF_p
 
 ## Worked examples
 
-Both examples use the “Many at goal” preset of the [speed points simulator](https://speedpoints.wingspan.at): a 100 km hang gliding task (SSS at 3 km, ESS at 98 km, goal at 100 km) with 84 pilots, of whom 60 reach goal. The fastest goal pilots fly at 40 km/h. NoGoalFactor is 70%, the default we recommend. All values are calculated with the GAP2026 formulas. The two examples differ in one pilot only: the fastest pilot of the task, who flies at 45 km/h. Other scenarios can be explored in the simulator.
+Both examples use the “Many at goal” preset of the [speed points simulator](https://speedpoints.wingspan.at): a 100 km hang gliding task (SSS at 3 km, ESS at 98 km, goal at 100 km) with 84 pilots, of whom 60 reach goal. The fastest goal pilots fly at 40 km/h. NoGoalFactor is 70%, the default we recommend. All values are calculated with the GAP2026 formulas. The two examples differ in one pilot only: the fastest pilot of the task, who flies at 44 km/h. Other scenarios can be explored in the simulator.
 
 Keep in mind that the NoGoalFactor sets the balance between the pilots at goal and those who miss it: every number below for a pilot who did not reach goal changes with it. We invite you to try other values in the simulator.
 
 ### Example 1: a normal task
 
-In the first example, the 45 km/h pilot flies 95 km of the task and does not reach ESS. The fastest goal pilots (40 km/h) set the best time, in GAP2026 and in the proposal alike.
+In the first example, the 44 km/h pilot flies 95 km of the task and does not reach ESS. The fastest goal pilots (40 km/h) set the best time, in GAP2026 and in the proposal alike.
 
 ![Figure 2: GAP2026 time points and speed points under the proposal for six pilots of Example 1](proposal-images/figure-2-example-pilots.png)
 
 *Figure 2: GAP2026 time points and speed points under the proposal for six pilots of Example 1.*
 
 - **Pilots at goal (A, B) receive exactly the same points** as with GAP2026: A receives all 440 points, B 291. The reference time is the same in both systems, and goal pilots receive 100% of the speed points. In a normal task, the proposal changes nothing for pilots at goal.
-- **A pilot who flies 90% of the course** at the speed of the fastest goal pilots (D) gets 282 speed points instead of 0, and a total of 691 instead of 409. A pilot who flies the same 90 km but much slower (E) gets 18: speed is rewarded.
+- **A pilot who flies 90% of the course** at the speed of the fastest goal pilots (D) gets 282 speed points instead of 0, and a total of 695 instead of 413. A pilot who flies the same 90 km but much slower (E) gets 18: speed is rewarded.
 - **The fastest pilot (C)**, who flies 95 km of the task, is capped at 40 km/h and gets 298 speed points: no more than a pilot flying at the speed of the fastest goal pilots would get at that distance. Flying faster than the goal pilots earns nothing extra. With 762 points, C ranks 32nd instead of 53rd, behind all goal pilots who flew 37 km/h or faster.
-- **A fast pilot who only gets halfway (F)** is capped at 40 km/h and gets 152 speed points. F scores more speed points than E, but E has almost twice as many distance points (332 versus 182), so both end up with a similar total (354 versus 335). That seems fair: one flew half the distance fast, the other flew far but very slowly.
+- **A fast pilot who only gets halfway (F)** is capped at 40 km/h and gets 152 speed points. F scores more speed points than E, but E has almost twice as many distance points (332 versus 182), so both end up with a similar total (357 versus 335). That seems fair: one flew half the distance fast, the other flew far but very slowly.
 
-**A different NoGoalFactor changes this balance.** At 70%, C (762 points) ends up just ahead of the goal pilots who flew 34 km/h (741 points). With a NoGoalFactor below 65%, C drops behind them; at 90%, even D (772 points) would overtake them. To reproduce this example in the simulator, choose the “Many at goal” preset, move the 45 km/h pilot to a line of their own and replace 99 km by 95 km, then move the penalty slider.
+**A different NoGoalFactor changes this balance.** At 70%, C (762 points) ends up just ahead of the goal pilots who flew 34 km/h (744 points). With a NoGoalFactor of 65% or lower, C drops behind them; at 90%, even D (776 points) would overtake them. To reproduce this example in the simulator, choose the “Many at goal” preset, move the 44 km/h pilot to a line of their own and replace 99 km by 95 km, then move the penalty slider.
 
 ![Figure 3: time and speed points by task distance flown for three speeds in Example 1](proposal-images/figure-3-points-by-distance.png)
 
@@ -218,21 +220,21 @@ In the first example, the 45 km/h pilot flies 95 km of the task and does not rea
 
 ### Example 2: a pilot crosses ESS too fast and misses goal
 
-In the second example, the 45 km/h pilot crosses ESS but does not reach goal (flying 99 km of the task). In hang gliding, GAP2026 uses the time of every pilot who reaches ESS for the best time, so this pilot's time becomes the reference for everyone (issue 2).
+In the second example, the 44 km/h pilot crosses ESS but does not reach goal (flying 99 km of the task). In hang gliding, GAP2026 uses the time of every pilot who reaches ESS for the best time, so this pilot's time becomes the reference for everyone (issue 2).
 
 ![Figure 4: GAP2026 time points and speed points under the proposal for six pilots of Example 2](proposal-images/figure-4-example-pilots-fast-ess.png)
 
 *Figure 4: GAP2026 time points and speed points under the proposal for six pilots of Example 2.*
 
-- **With GAP2026, the pilots at goal are punished for the speed of a pilot who did not make goal.** A receives 334 time points instead of 440 (−106), B 205 instead of 291 (−86), and the slowest goal pilots (25 km/h) drop from 28 to 0. With the proposal, the reference time stays with the fastest goal pilot, so A and B receive the same points as in Example 1.
-- **The pilot who missed goal (C) wins the task with GAP2026**, with 894 points against 860 for A. With the proposal, C is capped at 40 km/h and receives 70% of the speed points: 308 instead of 352 time points. A wins with 967 points, and C drops to 850 (21st).
+- **With GAP2026, the pilots at goal are punished for the speed of a pilot who did not make goal.** A receives 351 time points instead of 440 (−89), B 221 instead of 291 (−70), and the slowest goal pilots (25 km/h) drop from 28 to 0. With the proposal, the reference time stays with the fastest goal pilot, so A and B receive the same points as in Example 1.
+- **The pilot who missed goal (C) wins the task with GAP2026**, with 894 points against 882 for A, although C was only 10% faster. With the proposal, C is capped at 40 km/h and receives 70% of the speed points: 308 instead of 352 time points. A wins with 971 points, and C drops to 850 (21st).
 - **The pilots who do not reach ESS (D, E, F)** receive the same speed points as in Example 1 (282, 18 and 152). Their speed is compared with the fastest goal pilots, not with the pilot who missed goal.
 
-**Again, the NoGoalFactor sets the balance.** With a NoGoalFactor of 80%, which matches the 20% reduction GAP2026 uses at ESS, C would receive the same 352 points as with GAP2026 and score 894, still well behind A (967), because C no longer sets the reference time for everyone. A lower NoGoalFactor increases the gap to the goal pilots. This example is the “Many at goal” preset of the simulator, so you can try it directly with the penalty slider.
+**Again, the NoGoalFactor sets the balance.** With a NoGoalFactor of 80%, which matches the 20% reduction GAP2026 uses at ESS, C would receive the same 352 points as with GAP2026 and score 894, still well behind A (971), because C no longer sets the reference time for everyone. A lower NoGoalFactor increases the gap to the goal pilots. This example is the “Many at goal” preset of the simulator, so you can try it directly with the penalty slider.
 
 ![Figure 5: time and speed points by task distance flown for three speeds in Example 2](proposal-images/figure-5-points-by-distance-fast-ess.png)
 
-*Figure 5: Points by task distance flown for three speeds in Example 2. The proposal (solid) gives the same points as in Example 1. With GAP2026 (dashed), every pilot at goal or at ESS receives fewer time points than in Example 1, because the 45 km/h pilot who missed goal sets the best time.*
+*Figure 5: Points by task distance flown for three speeds in Example 2. The proposal (solid) gives the same points as in Example 1. With GAP2026 (dashed), every pilot at goal or at ESS receives fewer time points than in Example 1, because the 44 km/h pilot who missed goal sets the best time.*
 
 ## Proposed changes to Section 7F (XC Scoring, 2026 V1.0)
 
