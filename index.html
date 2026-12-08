@@ -74,6 +74,12 @@ h2.step{margin-bottom:14px}
 .prop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 40px;align-items:center}
 @media(max-width:860px){.prop{grid-template-columns:minmax(0,1fr)}}
 .prop p{margin:8px 0;max-width:62ch}
+.knobWrap{display:flex;flex-direction:column;align-items:center;margin:12px 0 4px}
+.knobLab{font:600 17px Outfit,sans-serif}
+#knob{width:100%;max-width:580px;height:auto;touch-action:none;cursor:grab;outline:none}#knob:active{cursor:grabbing}
+#knob:focus-visible .kbody{stroke:var(--blue);stroke-width:4}
+.knobPct{font:600 24px Outfit,sans-serif;margin-top:-6px}
+.knobHint{font-size:13px;color:var(--mute);text-align:center;max-width:48ch;margin-top:2px}
 .fctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 6px}
 .fctl label{font:600 17px Outfit,sans-serif}
 .fctl input[type=range]{flex:1 1 200px;accent-color:var(--blue);min-height:32px}
@@ -108,9 +114,11 @@ h2.step{margin-bottom:14px}
   <div>
     <h2>2. Set the NoGoalFactor: speed points awarded without goal</h2>
     <p>Under the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">proposal</a>, every pilot earns speed points, not only those who reach ESS. The NoGoalFactor (f<sub>ESS</sub>) is the share of their speed points a pilot earns when they don't make goal. This is the proposal's only parameter.</p>
-    <div class="fctl"><label for="penRange">NoGoalFactor</label>
-      <input type="range" id="penRange" min="0" max="100" step="5" aria-label="NoGoalFactor slider">
-      <input type="number" id="penPct" min="0" max="100" step="5" aria-label="NoGoalFactor in percent"><span class="pct">%</span></div>
+    <div class="knobWrap"><div class="knobLab">NoGoalFactor: turn up the volume of speed points</div>
+      <svg id="knob" viewBox="0 0 580 234" role="slider" tabindex="0" aria-label="NoGoalFactor, from 0 to 10" aria-valuemin="0" aria-valuemax="10"></svg>
+      <div class="knobPct" id="knobPct"></div>
+      <div class="knobHint">Drag, scroll or use the arrow keys.</div>
+      <div class="knobHint">* apart from solving problem 2 in hang gliding: pilots at goal no longer lose time points to a very fast pilot who crosses ESS but misses goal.</div></div>
     <p class="fess" id="fessLine"></p>
     <p>A pilot at goal earns 100% of the speed points for their speed. A pilot at ESS without goal earns f<sub>ESS</sub> of them. A pilot who does not reach ESS earns f<sub>ESS</sub> × the share of the speed section they flew. For every pilot who does not make goal, the speed is also capped at the fastest goal speed (or, with nobody at goal, the fastest speed of the pilots who flew furthest), so flying faster than the goal pilots never pays without making goal.</p>
     <p class="pfnote" id="pfNote"></p>
@@ -150,12 +158,11 @@ h2.step{margin-bottom:14px}
 <section class="band" id="fieldSec" style="padding-top:0"><div class="wrap">
   <div class="fhead"><h2>4. Define how far and fast the pilots flew</h2>
     <div class="presets"><span>Presets:</span>
-      <button type="button" data-preset="speed" title="A normal task in which most pilots reach goal. Shows that pilots at goal keep their points, while pilots who fly almost the whole task fast now earn speed points.">Many at goal</button>
-      <button type="button" data-preset="difficult" title="A difficult task in which only 5 pilots reach goal and distance points dominate. Shows that flying far and fast is rewarded, while reaching goal still pays.">Few at goal</button>
+      <button type="button" data-preset="speed" title="A normal task in which most pilots reach goal. Shows that pilots at goal keep their points, while pilots who fly almost the whole task fast now earn speed points. Pilots 100 m before and after ESS show the sharp boundaries at ESS and goal.">Many at goal</button>
+      <button type="button" data-preset="difficult" title="A difficult task in which only 5 pilots reach goal and distance points dominate. Shows that flying far and fast is rewarded, while reaching goal still pays. Pilots 100 m before and after ESS show the sharp boundaries at ESS and goal.">Few at goal</button>
       <button type="button" data-preset="nogoal" title="Some pilots reach ESS, but nobody reaches goal. Shows how speed points work when the reference speed comes from the fastest of the pilots who got furthest.">Nobody at goal</button>
       <button type="button" data-preset="noess" title="Nobody reaches ESS. GAP2026 awards no time points at all; speed points still reward the pilots who flew far and fast.">Nobody reaches ESS</button>
-      <button type="button" data-preset="fastess" title="Hang gliding only. One pilot crosses ESS 10% faster than the goal pilots but misses goal. With GAP2026, their time becomes the best time for everyone and they win the task; with speed points, the goal pilots keep the reference." data-hg-only>Very fast pilot at ESS</button>
-      <button type="button" data-preset="essbump" title="Hang gliding only. Pilots 100 m before and 100 m after ESS. Shows that speed points have no step at ESS; the remaining jump comes from the arrival points, which only pilots who reach ESS receive." data-hg-only>Demo current ESS cliff</button></div></div>
+      <button type="button" data-preset="fastess" title="Hang gliding only. One pilot crosses ESS 10% faster than the goal pilots but misses goal. With GAP2026, their time becomes the best time for everyone and they win the task; with speed points, the goal pilots keep the reference." data-hg-only>Fastest pilot reaches ESS, but not goal</button></div></div>
   <div class="marks"><span id="marks" class="marksIn" style="display:contents"></span><span class="fsum" id="fsum" style="border:0;background:none"></span></div>
   <div class="flines" id="flines"></div>
   <button type="button" class="fadd" id="fadd">+ Add line</button>
@@ -501,21 +508,20 @@ function compute(P){
 
 {
 const $=id=>document.getElementById(id);
-const DEF={discipline:'HG',sssKm:3,essKm:98,goalKm:100,nomDist:70,minDist:5,nomGoalPct:30,nomTime:1.5,nomLaunchPct:96,absent:0,arrival:true,ltrPct:17.5,essTodayPct:80,fESSPct:70,cap:true,noEssSpeed:true,
+const DEF={discipline:'HG',sssKm:3,essKm:98,goalKm:100,nomDist:70,minDist:5,nomGoalPct:30,nomTime:1.5,nomLaunchPct:96,absent:0,arrival:true,ltrPct:17.5,essTodayPct:80,fESSPct:60,cap:true,noEssSpeed:true,
   groups:null};
 const KEYS=Object.keys(DEF);
 let state={...DEF};
-try{const s=JSON.parse(localStorage.getItem('gapSpeedSim8')||'null');if(s)state={...DEF,...s};}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('gapSpeedSim9')||'null');if(s)state={...DEF,...s};}catch(e){}
 // presets: numbers are % of the goal distance (kept below ESS), 'goal' and 'ess' (halfway ESS→goal)
 const PRESETS={
-  speed:[[10,['goal'],[40,39,37,34,29,25]],[1,['ess',97,75,50,30,10],[40,34,25]],[1,[97,75,50,30,10],[44]]],
-  difficult:[[1,['goal'],[40,38,35,30,25]],[1,['ess'],[40,38,35,30,25]],[1,[95,90,80,70,60,50,40,30,20],[44,40,38,35,30,25]]],
+  // pilots just before (97.9 km) and just after ESS (98.1 km) show the sharp boundaries at ESS and goal
+  speed:[[10,['goal'],[40,39,37,34,29,25]],[1,['essPlus','essMinus',75,50,30,10],[40,34,25]],[1,['essMinus',75,50,30,10],[44]]],
+  difficult:[[1,['goal'],[40,38,35,30,25]],[1,['essPlus'],[40,38,35,30,25]],[1,['essMinus',90,80,70,60,50,40,30,20],[44,40,38,35,30,25]]],
   nogoal:[[1,['ess',90,70,50,30,10],[40,39,37,34,29,25]]],
   noess:[[1,[90,70,50,30,10],[40,39,37,34,29,25]]],
   // exceptional case: one pilot crosses ESS faster than the goal pilots but misses goal (sets the best time in HG GAP2026)
-  fastess:[[10,['goal'],[40,39,37,34,29,25]],[1,['ess',97,75,50,30,10],[44,40,34,25]]],
-  // pilots 100 m before and 100 m after ESS, to show the step at ESS (in hang gliding: arrival points)
-  essbump:[[10,['goal'],[40,39,37,34,29,25]],[1,['essPlus','essMinus',75,50,30,10],[40,34,25]],[1,['essMinus',75,50,30,10],[44]]]};
+  fastess:[[10,['goal'],[40,39,37,34,29,25]],[1,['essPlus','essMinus',75,50,30,10],[44,40,34,25]]]};
 
 // paragliding presets use paraglider speeds (about 85% of the hang glider speeds above)
 const PG_SPEED={44:37,40:34,39:33,38:32,37:31,35:30,34:29,30:26,29:25,25:21};
@@ -525,7 +531,7 @@ function presetGroups(key){
 }
 // the last chosen preset stays active (and follows a change of sport) until the field is edited
 function usePreset(key){state.groups=presetGroups(key);markPreset();}
-// "Very fast pilot at ESS" and "Demo ESS bump" only show hang gliding effects, so they are hidden for paragliding
+// "Fastest pilot reaches ESS, but not goal" only shows a hang gliding effect, so they are hidden for paragliding
 // a preset button shows as selected while the field is exactly that preset (for the current sport and task distances)
 const fieldKey=gs=>JSON.stringify((gs||[]).map(g=>[String(g.n).trim(),String(g.dists).trim(),String(g.speeds).trim()]));
 function markPreset(){const cur=fieldKey(state.groups);document.querySelectorAll('[data-preset]').forEach(b=>{b.hidden=b.hasAttribute('data-hg-only')&&state.discipline==='PG';b.setAttribute('aria-pressed',!b.hidden&&fieldKey(presetGroups(b.dataset.preset))===cur);});
@@ -539,14 +545,14 @@ const COLORS={dist:'#4fb3e8',time:'#ff7a1a',lead:'#2f9e5c',arr:'#8a6fd1'};
 
 function toForm(){for(const k of KEYS){const el=$(k);if(!el)continue;if(el.type==='checkbox')el.checked=!!state[k];else el.value=state[k];}}
 function fromForm(){for(const k of KEYS){const el=$(k);if(!el)continue;state[k]=el.type==='checkbox'?el.checked:(el.type==='number'?parseFloat(el.value):el.value);}
-  try{localStorage.setItem('gapSpeedSim8',JSON.stringify(state));}catch(e){}}
+  try{localStorage.setItem('gapSpeedSim9',JSON.stringify(state));}catch(e){}}
 function params(){const s=state,n=(v,d)=>isFinite(v)?v:d;return{discipline:s.discipline,sssKm:n(s.sssKm,3),essKm:n(s.essKm,98),goalKm:n(s.goalKm,100),
   nomDist:n(s.nomDist,70),minDist:n(s.minDist,5),nomGoal:n(s.nomGoalPct,30)/100,nomTime:Math.max(0.01,n(s.nomTime,1.5)),nomLaunch:Math.max(0.01,n(s.nomLaunchPct,96)/100),
   absent:n(s.absent,0),arrival:!!s.arrival,noEssSpeed:true,ltr:s.discipline==='HG'?0.175:Math.min(0.26,n(s.ltrPct,26)/100),essToday:s.discipline==='HG'?0.8:0,fESS:n(s.fESSPct,70)/100,cap:true,groups:s.groups};}
 
 function speedColor(i,n){const t=n>1?i/(n-1):0;return `hsl(${Math.round(18+t*200)} ${70-t*10}% ${46+t*4}%)`;}
 
-function save(){try{localStorage.setItem('gapSpeedSim8',JSON.stringify(state));}catch(e){}}
+function save(){try{localStorage.setItem('gapSpeedSim9',JSON.stringify(state));}catch(e){}}
 function buildField(){
   $('flines').innerHTML=state.groups.map((g,i)=>`<div class="fline" data-i="${i}">
     <input class="n" type="number" min="0" step="1" data-f="n" value="${esc(g.n)}" aria-label="Count, line ${i+1}"><span class="t">×</span>
@@ -600,8 +606,8 @@ function drawPF(P){
     svg.innerHTML=g;};
   if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._draw&&svg._draw());svg._ro.observe(svg);}svg._draw=draw;draw();
   $('pfNote').textContent= HG
-    ? `GAP2026 awards hang glider pilots 80% of time points at ESS without goal and nothing before ESS. The proposal recommends a NoGoalFactor of 50% to 70%, and lower values only together with elevated goal.`
-    : `GAP2026 awards paraglider pilots no time points without goal, not even at ESS. The proposal recommends a NoGoalFactor of 50% to 70%, and lower values only together with elevated goal.`;
+    ? `GAP2026 awards hang glider pilots 80% of time points at ESS without goal and nothing before ESS. The proposal recommends a NoGoalFactor of 30% to 70%, and below 50% only together with elevated goal.`
+    : `GAP2026 awards paraglider pilots no time points without goal, not even at ESS. The proposal recommends a NoGoalFactor of 30% to 70%, and below 50% only together with elevated goal.`;
 }
 
 function render(){
@@ -609,8 +615,8 @@ function render(){
   document.querySelectorAll('input[name=sport]').forEach(r=>r.checked=r.value===P.discipline);
   document.querySelectorAll('[data-only]').forEach(e=>e.style.display=e.dataset.only===P.discipline?'':'none');
   {const pen=Math.round(P.fESS*100);
-   for(const id of ['penPct','penPct2'])if(document.activeElement!==$(id))$(id).value=pen;
-   $('penRange').value=pen;$('penRange2').value=pen;
+   if(document.activeElement!==$('penPct2'))$('penPct2').value=pen;
+   $('penRange2').value=pen;drawKnob(pen/10);
    $('fessLine').innerHTML=`f<sub>ESS</sub> = ${pen} %: pilots who do not reach goal earn ${pen} % of their speed points`;$('fessLine2').innerHTML='';}
   drawPF(P);
   $('essNote').textContent=P.discipline==='HG'?'GAP2026: pilots at ESS but not at goal get 80% of their time and arrival points.':'GAP2026: pilots at ESS but not at goal get no time points.';
@@ -729,7 +735,48 @@ $('sportSec').addEventListener('change',e=>{if(e.target.name!=='sport')return;st
 $('form').addEventListener('submit',e=>e.preventDefault());
 document.querySelector('#paramSec .psec').addEventListener('toggle',e=>{state.psecOpen=e.target.open;render();});
 // the NoGoalFactor can be set in step 2 and below the comparison chart; both controls stay in sync
-for(const id of ['penRange','penPct','penRange2','penPct2'])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;state.fESSPct=Math.max(0,Math.min(100,v));save();render();});
+
+// ---- NoGoalFactor volume knob (0..10 = 0..100 %), in step 2 ----
+const KNOB={cx:290,cy:124,r:92,a0:-135,step:27,w:580,h:234};
+function knobXY(v,r){const a=(KNOB.a0+KNOB.step*v)*Math.PI/180;return [KNOB.cx+r*Math.sin(a),KNOB.cy-r*Math.cos(a)];}
+function knobArc(v1,v2,r){const [x1,y1]=knobXY(v1,r),[x2,y2]=knobXY(v2,r);return `M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${KNOB.step*(v2-v1)>180?1:0} 1 ${x2.toFixed(1)},${y2.toFixed(1)}`;}
+function drawKnob(v){
+  const k=$('knob'),{cx,cy}=KNOB;let h=`<defs>
+    <radialGradient id="kGrip" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#5b6675"/><stop offset="1" stop-color="#1f2731"/></radialGradient>
+    <radialGradient id="kCap" cx="35%" cy="30%" r="85%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dfe4ea"/><stop offset="1" stop-color="#a9b3be"/></radialGradient>
+    <filter id="kShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity=".35"/></filter></defs>`;
+  // scale around the knob: grey, then green (recommended), yellow and red
+  h+=`<path d="${knobArc(0,10,KNOB.r)}" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round"/>`;
+  for(const [a,b,c] of [[3,7,'#2f9e5c'],[7,8,'#e0b020'],[8,10,'#d64545']])h+=`<path d="${knobArc(a,b,KNOB.r)}" fill="none" stroke="${c}" stroke-width="7"/>`;
+  for(let i=0;i<=10;i++){const [x1,y1]=knobXY(i,KNOB.r-7),[x2,y2]=knobXY(i,KNOB.r-13),[tx,ty]=knobXY(i,KNOB.r+13);
+    h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width="1.5"/><text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="12" fill="var(--mute)">${i}</text>`;}
+  // context labels around the scale, with leader lines
+  for(let [v,side,ly,col,lines] of [[0,-1,214,'var(--mute)',['No effect *']],[1.5,-1,null,'var(--mute)',['Limited effect']],[6.3,1,null,'#2f9e5c',['Looks like a','nice balance']],[9,1,158,'#d64545',['Too much: not enough','difference with','making goal']]]){
+    const [sx,sy]=knobXY(v,KNOB.r+(v===0?28:24)),ex=cx+side*132,tx=ex+side*6;if(ly===null)ly=Math.round(sy);
+    h+=`<polyline points="${sx.toFixed(1)},${sy.toFixed(1)} ${(sx+side*12).toFixed(1)},${ly} ${ex},${ly}" fill="none" stroke="${col}" stroke-width="1.2"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.5" fill="${col}"/>`;
+    h+=`<text x="${tx}" y="${ly-(lines.length-1)*8+4}" text-anchor="${side<0?'end':'start'}" font-size="13" font-weight="600" fill="${col}">${lines.map((t,i)=>`<tspan x="${tx}" dy="${i?16:0}">${t}</tspan>`).join('')}</text>`;}
+  // the knob itself, rotated to the value: dark ribbed grip ring, metal cap, white indicator line
+  const rot=KNOB.a0+KNOB.step*v;let g=`<circle cx="${cx}" cy="${cy}" r="72" fill="url(#kGrip)" filter="url(#kShadow)"/>`;
+  for(let i=0;i<48;i++){const a=i*7.5*Math.PI/180,x1=cx+66*Math.sin(a),y1=cy-66*Math.cos(a),x2=cx+72*Math.sin(a),y2=cy-72*Math.cos(a);g+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#0e141b" stroke-width="2"/>`;}
+  g+=`<circle class="kbody" cx="${cx}" cy="${cy}" r="56" fill="url(#kCap)" stroke="#8a95a1" stroke-width="1"/>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="46" fill="none" stroke="#c4ccd5" stroke-width="1"/>`;
+  g+=`<line x1="${cx}" y1="${cy-50}" x2="${cx}" y2="${cy-30}" stroke="#10223a" stroke-width="6" stroke-linecap="round"/>`;
+  g+=`<line x1="${cx}" y1="${cy-71}" x2="${cx}" y2="${cy-62}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+  h+=`<g transform="rotate(${rot.toFixed(1)} ${cx} ${cy})">${g}</g>`;
+  k.innerHTML=h;k.setAttribute('aria-valuenow',v);k.setAttribute('aria-valuetext',`${Math.round(v*10)} %`);
+  $('knobPct').textContent=`${Math.round(v*10)} %`;
+}
+function setKnob(v){v=Math.max(0,Math.min(10,Math.round(v*2)/2));state.fESSPct=v*10;save();render();}
+{const k=$('knob');let drag=false;
+ const fromEvent=e=>{const b=k.getBoundingClientRect(),x=(e.clientX-b.left)*KNOB.w/b.width-KNOB.cx,y=(e.clientY-b.top)*KNOB.h/b.height-KNOB.cy;
+   const a=Math.max(-135,Math.min(135,Math.atan2(x,-y)*180/Math.PI));return (a-KNOB.a0)/KNOB.step;};
+ k.addEventListener('pointerdown',e=>{drag=true;k.setPointerCapture(e.pointerId);k.focus();setKnob(fromEvent(e));});
+ k.addEventListener('pointermove',e=>{if(drag)setKnob(fromEvent(e));});
+ k.addEventListener('pointerup',()=>drag=false);k.addEventListener('pointercancel',()=>drag=false);
+ k.addEventListener('wheel',e=>{e.preventDefault();setKnob(state.fESSPct/10+(e.deltaY<0?.5:-.5));},{passive:false});
+ k.addEventListener('keydown',e=>{const v=state.fESSPct/10,m={ArrowUp:.5,ArrowRight:.5,ArrowDown:-.5,ArrowLeft:-.5,PageUp:1,PageDown:-1}[e.key];
+   if(m!==undefined){e.preventDefault();setKnob(v+m);}else if(e.key==='Home'){e.preventDefault();setKnob(0);}else if(e.key==='End'){e.preventDefault();setKnob(10);}});}
+for(const id of ['penRange2','penPct2'])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;state.fESSPct=Math.max(0,Math.min(100,v));save();render();});
 $('metric').addEventListener('change',()=>last&&renderChart(params(),last));
 $('legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.all){const sp=[...new Set(last.pilots.map(p=>p.v))];if(b.dataset.all==='show')hidden.clear();else sp.forEach(v=>hidden.add(v));renderChart(params(),last);return;}
