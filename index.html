@@ -113,14 +113,14 @@ h2.step{margin-bottom:14px}
 <section class="band" id="propSec"><div class="wrap prop">
   <div>
     <h2>2. Set the NoGoalFactor: speed points awarded without goal</h2>
-    <p>Under the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">proposal</a>, every pilot earns speed points, not only those who reach ESS. The NoGoalFactor (f<sub>ESS</sub>) is the share of their speed points a pilot earns when they don't make goal. This is the proposal's only parameter.</p>
+    <p>Under the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">proposal</a>, every pilot earns speed points, not only those who reach ESS. The NoGoalFactor (f<sub>ESS</sub>) is the share of the speed points a pilot earns without making goal. This is the proposal's only parameter.</p>
     <div class="knobWrap"><div class="knobLab">NoGoalFactor: choose how weak or strong the effect is</div>
       <svg id="knob" viewBox="0 0 580 234" role="slider" tabindex="0" aria-label="NoGoalFactor, from 0 to 10" aria-valuemin="0" aria-valuemax="10"></svg>
       <div class="knobPct" id="knobPct"></div>
       <div class="knobHint">Drag, scroll or use the arrow keys.</div>
       <div class="knobHint">* except for HG ESS: speed points only at goal + excessively fast ESS pilots don't take points away from goal pilots</div></div>
     <p class="fess" id="fessLine"></p>
-    <p>A pilot at goal earns 100% of the speed points for their speed. A pilot at ESS without goal earns f<sub>ESS</sub> of them. A pilot who does not reach ESS earns f<sub>ESS</sub> × the share of the speed section they flew. For every pilot who does not make goal, the speed is also capped at the fastest goal speed (or, with nobody at goal, the fastest speed of the pilots who flew furthest), so flying faster than the goal pilots never pays without making goal.</p>
+    <p>A pilot at goal earns 100% of the speed points for the pilot's speed. A pilot at ESS without goal earns f<sub>ESS</sub> of them. A pilot who does not reach ESS earns f<sub>ESS</sub> × the share of the speed section the pilot flew. For every pilot who does not make goal, the speed is also capped at the fastest goal speed (or, with nobody at goal, the fastest speed of the pilots who flew furthest), so flying faster than the goal pilots never pays without making goal.</p>
     <p class="pfnote" id="pfNote"></p>
   </div>
   <div><div class="fig pf"><svg id="pfChart" role="img" aria-label="Share of speed points earned by distance flown, proposal versus GAP2026"></svg></div>
@@ -158,11 +158,11 @@ h2.step{margin-bottom:14px}
 <section class="band" id="fieldSec" style="padding-top:0"><div class="wrap">
   <div class="fhead"><h2>4. Define how far and fast the pilots flew</h2>
     <div class="presets"><span>Presets:</span>
-      <button type="button" data-preset="speed" title="A normal task in which most pilots reach goal. Shows that pilots at goal keep their points, while pilots who fly almost the whole task fast now earn speed points. Pilots 100 m before and after ESS show the sharp boundaries at ESS and goal.">Many at goal</button>
-      <button type="button" data-preset="difficult" title="A difficult task in which only 5 pilots reach goal and distance points dominate. Shows that flying far and fast is rewarded, while reaching goal still pays. Pilots 100 m before and after ESS show the sharp boundaries at ESS and goal.">Few at goal</button>
+      <button type="button" data-preset="speed" title="A normal task in which most pilots reach goal. Shows that pilots at goal keep their points, while pilots who fly almost the whole task fast now earn speed points. Pilots 100 m before and after ESS and 100 m before goal show the sharp boundaries at ESS and goal.">Many at goal</button>
+      <button type="button" data-preset="difficult" title="A difficult task in which only 5 pilots reach goal and distance points dominate. Shows that flying far and fast is rewarded, while reaching goal still pays. Pilots 100 m before and after ESS and 100 m before goal show the sharp boundaries at ESS and goal.">Few at goal</button>
       <button type="button" data-preset="nogoal" title="Some pilots reach ESS, but nobody reaches goal. Shows how speed points work when the reference speed comes from the fastest of the pilots who got furthest.">Nobody at goal</button>
       <button type="button" data-preset="noess" title="Nobody reaches ESS. GAP2026 awards no time points at all; speed points still reward the pilots who flew far and fast.">Nobody reaches ESS</button>
-      <button type="button" data-preset="fastess" title="Hang gliding only. One pilot crosses ESS 10% faster than the goal pilots but misses goal. With GAP2026, their time becomes the best time for everyone and they win the task; with speed points, the goal pilots keep the reference." data-hg-only>Fastest pilot reaches ESS, but not goal</button></div></div>
+      <button type="button" data-preset="fastess" title="Hang gliding only. One pilot crosses ESS 10% faster than the goal pilots but misses goal. With GAP2026, this pilot's time becomes the best time for everyone and the pilot wins the task; with speed points, the goal pilots keep the reference." data-hg-only>Fastest pilot reaches ESS, but not goal</button></div></div>
   <div class="marks"><span id="marks" class="marksIn" style="display:contents"></span><span class="fsum" id="fsum" style="border:0;background:none"></span></div>
   <div class="flines" id="flines"></div>
   <button type="button" class="fadd" id="fadd">+ Add line</button>
@@ -294,7 +294,7 @@ code{overflow-wrap:anywhere;font-size:13.5px}
 <ul>
   <li><b>Pilots at goal:</b> \(t^*_p\) is their real time in the speed section; their speed is never capped.</li>
   <li><b>Pilots who do not make goal</b> (at ESS or before it): their speed is capped at \(v_{ref}\), and \(t^*_p\) is the time they would have needed for the whole speed section at that speed.</li>
-  <li><b>Cap \(v_{ref}\)</b> is the fastest speed of the pilots at goal. If nobody is at goal: the fastest speed among the pilots who flew furthest. A pilot who reaches ESS without goal therefore never sets the cap, however fast they were.</li>
+  <li><b>Cap \(v_{ref}\)</b> is the fastest speed of the pilots at goal. If nobody is at goal: the fastest speed among the pilots who flew furthest. A pilot who reaches ESS without goal therefore never sets the cap, however fast the pilot was.</li>
   <li><b>Reference time</b> \(t_{best} = D_{SS}/v_{ref}\) is the time of the fastest goal pilot. In paragliding this equals the GAP2026 best time. In hang gliding it differs from GAP2026 when a pilot who missed goal was faster than everyone at goal.</li>
 </ul>
 <details class="gapf2"><summary>Unchanged GAP2026 formulas</summary>
@@ -512,26 +512,26 @@ const DEF={discipline:'HG',sssKm:3,essKm:98,goalKm:100,nomDist:70,minDist:5,nomG
   groups:null};
 const KEYS=Object.keys(DEF);
 let state={...DEF};
-try{const s=JSON.parse(localStorage.getItem('gapSpeedSim9')||'null');if(s)state={...DEF,...s};}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('gapSpeedSim10')||'null');if(s)state={...DEF,...s};}catch(e){}
 // presets: numbers are % of the goal distance (kept below ESS), 'goal' and 'ess' (halfway ESS→goal)
 const PRESETS={
-  // pilots just before (97.9 km) and just after ESS (98.1 km) show the sharp boundaries at ESS and goal
-  speed:[[10,['goal'],[40,39,37,34,29,25]],[1,['essPlus','essMinus',75,50,30,10],[40,34,25]],[1,['essMinus',75,50,30,10],[44]]],
-  difficult:[[1,['goal'],[40,38,35,30,25]],[1,['essPlus'],[40,38,35,30,25]],[1,['essMinus',90,80,70,60,50,40,30,20],[44,40,38,35,30,25]]],
+  // pilots just before ESS (97.9 km), just after ESS (98.1 km) and just before goal (99.9 km) show the sharp boundaries at ESS and goal
+  speed:[[10,['goal'],[40,39,37,34,29,25]],[1,['goalMinus','essPlus','essMinus',75,50,30,10],[40,34,25]],[1,['essMinus',75,50,30,10],[44]]],
+  difficult:[[1,['goal'],[40,38,35,30,25]],[1,['goalMinus','essPlus'],[40,38,35,30,25]],[1,['essMinus',90,80,70,60,50,40,30,20],[44,40,38,35,30,25]]],
   nogoal:[[1,['ess',90,70,50,30,10],[40,39,37,34,29,25]]],
   noess:[[1,[90,70,50,30,10],[40,39,37,34,29,25]]],
   // exceptional case: one pilot crosses ESS faster than the goal pilots but misses goal (sets the best time in HG GAP2026)
-  fastess:[[10,['goal'],[40,39,37,34,29,25]],[1,['essPlus','essMinus',75,50,30,10],[44,40,34,25]]]};
+  fastess:[[10,['goal'],[40,39,37,34,29,25]],[1,['goalMinus','essPlus','essMinus',75,50,30,10],[40,34,25]],[1,['essPlus','essMinus',75,50,30,10],[44]]]};
 
 // paragliding presets use paraglider speeds (about 85% of the hang glider speeds above)
 const PG_SPEED={44:37,40:34,39:33,38:32,37:31,35:30,34:29,30:26,29:25,25:21};
 function presetGroups(key){
   const P=params(),r1=x=>Math.round(x*10)/10,pg=P.discipline==='PG';
-  return PRESETS[key].map(([n,ds,vs])=>({n,dists:[...new Set(ds.map(d=>d==='goal'?r1(P.goalKm):d==='ess'?r1((P.essKm+P.goalKm)/2):d==='essPlus'?r1(P.essKm+0.1):d==='essMinus'?r1(P.essKm-0.1):r1(Math.min(d/100*P.goalKm,P.essKm-0.5))))].join(', '),speeds:vs.map(v=>pg?(PG_SPEED[v]??Math.round(v*.85)):v).join(', ')}));
+  return PRESETS[key].map(([n,ds,vs])=>({n,dists:[...new Set(ds.map(d=>d==='goal'?r1(P.goalKm):d==='ess'?r1((P.essKm+P.goalKm)/2):d==='essPlus'?r1(P.essKm+0.1):d==='goalMinus'?r1(P.goalKm-0.1):d==='essMinus'?r1(P.essKm-0.1):r1(Math.min(d/100*P.goalKm,P.essKm-0.5))))].join(', '),speeds:vs.map(v=>pg?(PG_SPEED[v]??Math.round(v*.85)):v).join(', ')}));
 }
 // the last chosen preset stays active (and follows a change of sport) until the field is edited
 function usePreset(key){state.groups=presetGroups(key);markPreset();}
-// "Fastest pilot reaches ESS, but not goal" only shows a hang gliding effect, so they are hidden for paragliding
+// "Fastest pilot reaches ESS, but not goal" only shows a hang gliding effect, so it is hidden for paragliding
 // a preset button shows as selected while the field is exactly that preset (for the current sport and task distances)
 const fieldKey=gs=>JSON.stringify((gs||[]).map(g=>[String(g.n).trim(),String(g.dists).trim(),String(g.speeds).trim()]));
 function markPreset(){const cur=fieldKey(state.groups);document.querySelectorAll('[data-preset]').forEach(b=>{b.hidden=b.hasAttribute('data-hg-only')&&state.discipline==='PG';b.setAttribute('aria-pressed',!b.hidden&&fieldKey(presetGroups(b.dataset.preset))===cur);});
@@ -545,14 +545,14 @@ const COLORS={dist:'#4fb3e8',time:'#ff7a1a',lead:'#2f9e5c',arr:'#8a6fd1'};
 
 function toForm(){for(const k of KEYS){const el=$(k);if(!el)continue;if(el.type==='checkbox')el.checked=!!state[k];else el.value=state[k];}}
 function fromForm(){for(const k of KEYS){const el=$(k);if(!el)continue;state[k]=el.type==='checkbox'?el.checked:(el.type==='number'?parseFloat(el.value):el.value);}
-  try{localStorage.setItem('gapSpeedSim9',JSON.stringify(state));}catch(e){}}
+  try{localStorage.setItem('gapSpeedSim10',JSON.stringify(state));}catch(e){}}
 function params(){const s=state,n=(v,d)=>isFinite(v)?v:d;return{discipline:s.discipline,sssKm:n(s.sssKm,3),essKm:n(s.essKm,98),goalKm:n(s.goalKm,100),
   nomDist:n(s.nomDist,70),minDist:n(s.minDist,5),nomGoal:n(s.nomGoalPct,30)/100,nomTime:Math.max(0.01,n(s.nomTime,1.5)),nomLaunch:Math.max(0.01,n(s.nomLaunchPct,96)/100),
   absent:n(s.absent,0),arrival:!!s.arrival,noEssSpeed:true,ltr:s.discipline==='HG'?0.175:Math.min(0.26,n(s.ltrPct,26)/100),essToday:s.discipline==='HG'?0.8:0,fESS:n(s.fESSPct,70)/100,cap:true,groups:s.groups};}
 
 function speedColor(i,n){const t=n>1?i/(n-1):0;return `hsl(${Math.round(18+t*200)} ${70-t*10}% ${46+t*4}%)`;}
 
-function save(){try{localStorage.setItem('gapSpeedSim9',JSON.stringify(state));}catch(e){}}
+function save(){try{localStorage.setItem('gapSpeedSim10',JSON.stringify(state));}catch(e){}}
 function buildField(){
   $('flines').innerHTML=state.groups.map((g,i)=>`<div class="fline" data-i="${i}">
     <input class="n" type="number" min="0" step="1" data-f="n" value="${esc(g.n)}" aria-label="Count, line ${i+1}"><span class="t">×</span>
