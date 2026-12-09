@@ -111,7 +111,7 @@ h2.step{margin-bottom:14px}
 </div></section>
 
 <section class="band" id="propSec"><div class="wrap prop">
-  <h2>2. Set the effect (volume) of speed points</h2>
+  <h2>2. Set the NoGoalFactor: the fraction of speed points received by pilots who do not reach goal</h2>
   <div class="propFig"><div class="fig pf"><svg id="pfChart" role="img" aria-label="Share of speed points earned by distance flown, proposal versus GAP2026"></svg></div>
     <div class="pfleg"><span><i class="ln"></i>Proposal (speed points)</span><span><i class="ln td"></i>GAP2026 (time points)</span><span><i class="sw gain"></i>more points</span><span><i class="sw loss"></i>fewer points</span></div>
     <div class="knobWrap">
@@ -120,9 +120,9 @@ h2.step{margin-bottom:14px}
       <div class="knobHint">Drag, scroll or use the arrow keys.</div>
       <div class="knobHint">* except for HG ESS: speed points only at goal + excessively fast ESS pilots don't take points away from goal pilots</div></div></div>
   <div class="propText">
-    <p class="propIntro">Under the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">proposal</a>, every pilot earns speed points, not only those who reach ESS. The NoGoalFactor (f<sub>ESS</sub>) is the share of the speed points a pilot earns without making goal. This is the proposal's only parameter.</p>
+    <p class="propIntro">Under the <a href="https://github.com/jochenz/speed-points/blob/main/AUT-1-Speed-points.md">proposal</a>, a pilot who reaches goal gets the full speed points for the pilot's speed. A pilot who does not reach goal also gets speed points, but only a fraction of them: the NoGoalFactor (f<sub>ESS</sub>) × the share of the speed section the pilot flew (a pilot at ESS gets the full NoGoalFactor). The organizer chooses the NoGoalFactor; here you set it with the volume knob.</p>
     <p class="fess" id="fessLine"></p>
-    <p>A pilot at goal earns 100% of the speed points for the pilot's speed. A pilot at ESS without goal earns f<sub>ESS</sub> of them. A pilot who does not reach ESS earns f<sub>ESS</sub> × the share of the speed section the pilot flew. For every pilot who does not make goal, the speed is also capped at the fastest goal speed (or, with nobody at goal, the fastest speed of the pilots who flew furthest), so flying faster than the goal pilots never pays without making goal.</p>
+    <p>For every pilot who does not make goal, the speed is also capped at the fastest goal speed (or, with nobody at goal, the fastest speed of the pilots who flew furthest), so flying faster than the goal pilots never pays without making goal.</p>
     <p class="pfnote" id="pfNote"></p>
   </div>
 </div></section>
